@@ -1,0 +1,676 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "local-design",
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": 20
+  },
+  "files": {},
+  "elements": [
+    {
+      "id": "dx-input-gate",
+      "type": "arrow",
+      "x": 350,
+      "y": 230,
+      "width": 110,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          110,
+          0
+        ]
+      ],
+      "strokeColor": "#0078D4",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-refuse-edge",
+      "type": "arrow",
+      "x": 820,
+      "y": 230,
+      "width": 120,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "strokeColor": "#d13438",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-calculate-edge",
+      "type": "arrow",
+      "x": 640,
+      "y": 320,
+      "width": 0,
+      "height": 110,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-model-edge",
+      "type": "arrow",
+      "x": 820,
+      "y": 520,
+      "width": 120,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "strokeColor": "#e67700",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-pack-edge",
+      "type": "arrow",
+      "x": 640,
+      "y": 610,
+      "width": 0,
+      "height": 130,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          130
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-selection-edge",
+      "type": "arrow",
+      "x": 1120,
+      "y": 610,
+      "width": 0,
+      "height": 130,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          130
+        ]
+      ],
+      "strokeColor": "#e67700",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-selection-pack",
+      "type": "arrow",
+      "x": 940,
+      "y": 830,
+      "width": 120,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -120,
+          0
+        ]
+      ],
+      "strokeColor": "#e67700",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-render-edge",
+      "type": "arrow",
+      "x": 640,
+      "y": 920,
+      "width": 0,
+      "height": 110,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-human-edge",
+      "type": "arrow",
+      "x": 460,
+      "y": 830,
+      "width": 110,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -110,
+          0
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-verify-edge",
+      "type": "arrow",
+      "x": 190,
+      "y": 920,
+      "width": 0,
+      "height": 110,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          110
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dx-input",
+      "type": "rectangle",
+      "x": 40,
+      "y": 150,
+      "width": 300,
+      "height": 160,
+      "strokeColor": "#0078D4",
+      "backgroundColor": "#cfe4fa",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-input-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-input-text",
+      "type": "text",
+      "x": 60,
+      "y": 170,
+      "width": 260,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Read exact bounded inputs\nUsage + outcomes + plan\nKeep immutable snapshots",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-input"
+    },
+    {
+      "id": "dx-gate",
+      "type": "rectangle",
+      "x": 470,
+      "y": 150,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-gate-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-gate-text",
+      "type": "text",
+      "x": 490,
+      "y": 170,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Validate privacy and plan\nCohorts at least ten\nSchema and retention rules",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-gate"
+    },
+    {
+      "id": "dx-refuse",
+      "type": "rectangle",
+      "x": 950,
+      "y": 150,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#d13438",
+      "backgroundColor": "#fde7e9",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-refuse-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-refuse-text",
+      "type": "text",
+      "x": 970,
+      "y": 170,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Refuse before computation\nNo model invocation\nNo partial or stale success",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-refuse"
+    },
+    {
+      "id": "dx-analysis",
+      "type": "rectangle",
+      "x": 470,
+      "y": 440,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-analysis-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-analysis-text",
+      "type": "text",
+      "x": 490,
+      "y": 460,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Calculate from validated roots\nCoverage, trends, association\nApply confidence limits",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-analysis"
+    },
+    {
+      "id": "dx-model",
+      "type": "rectangle",
+      "x": 950,
+      "y": 440,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#e67700",
+      "backgroundColor": "#fff3bf",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-model-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-model-text",
+      "type": "text",
+      "x": 970,
+      "y": 460,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Optional narrator request\nEligible IDs and renderings\nNever source exports",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-model"
+    },
+    {
+      "id": "dx-pack",
+      "type": "rectangle",
+      "x": 470,
+      "y": 750,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-pack-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-pack-text",
+      "type": "text",
+      "x": 490,
+      "y": 770,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Compose authoritative pack\nValidate every emitted path\nExact templates and digest",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-pack"
+    },
+    {
+      "id": "dx-selection",
+      "type": "rectangle",
+      "x": 950,
+      "y": 750,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#e67700",
+      "backgroundColor": "#fff3bf",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-selection-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-selection-text",
+      "type": "text",
+      "x": 970,
+      "y": 770,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Validate sentence IDs\nInvalid: deterministic fallback\nRetain visible failure status",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-selection"
+    },
+    {
+      "id": "dx-human",
+      "type": "rectangle",
+      "x": 40,
+      "y": 750,
+      "width": 300,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-human-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-human-text",
+      "type": "text",
+      "x": 60,
+      "y": 770,
+      "width": 260,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Explicit human review\nAccept, revise or reject\nRecord binds the pack digest",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-human"
+    },
+    {
+      "id": "dx-output",
+      "type": "rectangle",
+      "x": 470,
+      "y": 1040,
+      "width": 340,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-output-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-output-text",
+      "type": "text",
+      "x": 490,
+      "y": 1060,
+      "width": 300,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Render and stage outputs\nMatching JSON and Markdown\nReplace only known artifacts",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-output"
+    },
+    {
+      "id": "dx-verify",
+      "type": "rectangle",
+      "x": 40,
+      "y": 1040,
+      "width": 300,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dx-verify-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dx-verify-text",
+      "type": "text",
+      "x": 60,
+      "y": 1060,
+      "width": 260,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Independent verification\nRecompute owned invariants\nChanged evidence fails",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dx-verify"
+    },
+    {
+      "id": "dx-title",
+      "type": "text",
+      "x": 40,
+      "y": 20,
+      "width": 1220,
+      "height": 70,
+      "fontSize": 28,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Implemented prototype: Asterward Diffusion Ledger execution and refusal flow",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dx-subtitle",
+      "type": "text",
+      "x": 40,
+      "y": 95,
+      "width": 1220,
+      "height": 40,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Core evidence works without a model. Privacy gates precede all calculations.",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dx-invalid-label",
+      "type": "text",
+      "x": 835,
+      "y": 175,
+      "width": 110,
+      "height": 35,
+      "fontSize": 14,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "invalid",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dx-direct-label",
+      "type": "text",
+      "x": 655,
+      "y": 645,
+      "width": 240,
+      "height": 35,
+      "fontSize": 14,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "deterministic default",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dx-model-limit",
+      "type": "text",
+      "x": 950,
+      "y": 1030,
+      "width": 340,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "A model cannot change:\ncalculations, grades,\nprivacy or human approval.",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dx-footer",
+      "type": "text",
+      "x": 40,
+      "y": 1250,
+      "width": 1220,
+      "height": 80,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Insufficient observations retain explicit comparison limits; they do not become invented improvements.\nIntegrity records do not authenticate the original source or prove causal business value.",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    }
+  ]
+}

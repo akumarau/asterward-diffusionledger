@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1360" viewBox="0 0 1320 1360" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Implemented prototype: Asterward Diffusion Ledger execution and refusal flow</title>
+  <desc id="diagram-desc">Implemented prototype boundaries, not enterprise deployment evidence. Editable Excalidraw source is supplied beside this SVG. Labels identify module responsibilities, data boundaries and failure paths.</desc>
+  <rect width="1320" height="1360" fill="#ffffff" />
+  <defs>
+    <marker id="arrow-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0078D4" />
+    </marker>
+    <marker id="arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#107c10" />
+    </marker>
+    <marker id="arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d13438" />
+    </marker>
+    <marker id="arrow-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e67700" />
+    </marker>
+  </defs>
+  <polyline id="dx-input-gate" points="350,230 460,230" fill="none" stroke="#0078D4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0)" />
+  <polyline id="dx-refuse-edge" points="820,230 940,230" fill="none" stroke="#d13438" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2)" />
+  <polyline id="dx-calculate-edge" points="640,320 640,430" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="dx-model-edge" points="820,520 940,520" fill="none" stroke="#e67700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-3)" />
+  <polyline id="dx-pack-edge" points="640,610 640,740" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="dx-selection-edge" points="1120,610 1120,740" fill="none" stroke="#e67700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-3)" />
+  <polyline id="dx-selection-pack" points="940,830 820,830" fill="none" stroke="#e67700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-3)" />
+  <polyline id="dx-render-edge" points="640,920 640,1030" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="dx-human-edge" points="460,830 350,830" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="dx-verify-edge" points="190,920 190,1030" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <rect id="dx-input" x="40" y="150" width="300" height="160" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="dx-input-text" x="190.0" y="216.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="190.0" y="216.0">Read exact bounded inputs</tspan>
+    <tspan x="190.0" y="236.0">Usage + outcomes + plan</tspan>
+    <tspan x="190.0" y="256.0">Keep immutable snapshots</tspan>
+  </text>
+  <rect id="dx-gate" x="470" y="150" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dx-gate-text" x="640.0" y="216.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="640.0" y="216.0">Validate privacy and plan</tspan>
+    <tspan x="640.0" y="236.0">Cohorts at least ten</tspan>
+    <tspan x="640.0" y="256.0">Schema and retention rules</tspan>
+  </text>
+  <rect id="dx-refuse" x="950" y="150" width="340" height="160" fill="#fde7e9" stroke="#d13438" stroke-width="2" rx="12" />
+  <text id="dx-refuse-text" x="1120.0" y="216.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1120.0" y="216.0">Refuse before computation</tspan>
+    <tspan x="1120.0" y="236.0">No model invocation</tspan>
+    <tspan x="1120.0" y="256.0">No partial or stale success</tspan>
+  </text>
+  <rect id="dx-analysis" x="470" y="440" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dx-analysis-text" x="640.0" y="506.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="640.0" y="506.0">Calculate from validated roots</tspan>
+    <tspan x="640.0" y="526.0">Coverage, trends, association</tspan>
+    <tspan x="640.0" y="546.0">Apply confidence limits</tspan>
+  </text>
+  <rect id="dx-model" x="950" y="440" width="340" height="160" fill="#fff3bf" stroke="#e67700" stroke-width="2" rx="12" />
+  <text id="dx-model-text" x="1120.0" y="506.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1120.0" y="506.0">Optional narrator request</tspan>
+    <tspan x="1120.0" y="526.0">Eligible IDs and renderings</tspan>
+    <tspan x="1120.0" y="546.0">Never source exports</tspan>
+  </text>
+  <rect id="dx-pack" x="470" y="750" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dx-pack-text" x="640.0" y="816.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="640.0" y="816.0">Compose authoritative pack</tspan>
+    <tspan x="640.0" y="836.0">Validate every emitted path</tspan>
+    <tspan x="640.0" y="856.0">Exact templates and digest</tspan>
+  </text>
+  <rect id="dx-selection" x="950" y="750" width="340" height="160" fill="#fff3bf" stroke="#e67700" stroke-width="2" rx="12" />
+  <text id="dx-selection-text" x="1120.0" y="816.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1120.0" y="816.0">Validate sentence IDs</tspan>
+    <tspan x="1120.0" y="836.0">Invalid: deterministic fallback</tspan>
+    <tspan x="1120.0" y="856.0">Retain visible failure status</tspan>
+  </text>
+  <rect id="dx-human" x="40" y="750" width="300" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dx-human-text" x="190.0" y="816.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="190.0" y="816.0">Explicit human review</tspan>
+    <tspan x="190.0" y="836.0">Accept, revise or reject</tspan>
+    <tspan x="190.0" y="856.0">Record binds the pack digest</tspan>
+  </text>
+  <rect id="dx-output" x="470" y="1040" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dx-output-text" x="640.0" y="1106.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="640.0" y="1106.0">Render and stage outputs</tspan>
+    <tspan x="640.0" y="1126.0">Matching JSON and Markdown</tspan>
+    <tspan x="640.0" y="1146.0">Replace only known artifacts</tspan>
+  </text>
+  <rect id="dx-verify" x="40" y="1040" width="300" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dx-verify-text" x="190.0" y="1106.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="190.0" y="1106.0">Independent verification</tspan>
+    <tspan x="190.0" y="1126.0">Recompute owned invariants</tspan>
+    <tspan x="190.0" y="1146.0">Changed evidence fails</tspan>
+  </text>
+  <text id="dx-title" x="40" y="48" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="start">
+    <tspan x="40" y="48.0">Implemented prototype: Asterward Diffusion Ledger execution and refusal flow</tspan>
+  </text>
+  <text id="dx-subtitle" x="40" y="111" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
+    <tspan x="40" y="111.0">Core evidence works without a model. Privacy gates precede all calculations.</tspan>
+  </text>
+  <text id="dx-invalid-label" x="835" y="189" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="835" y="189.0">invalid</tspan>
+  </text>
+  <text id="dx-direct-label" x="655" y="659" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="655" y="659.0">deterministic default</tspan>
+  </text>
+  <text id="dx-model-limit" x="950" y="1046" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
+    <tspan x="950" y="1046.0">A model cannot change:</tspan>
+    <tspan x="950" y="1066.0">calculations, grades,</tspan>
+    <tspan x="950" y="1086.0">privacy or human approval.</tspan>
+  </text>
+  <text id="dx-footer" x="40" y="1266" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
+    <tspan x="40" y="1266.0">Insufficient observations retain explicit comparison limits; they do not become invented improvements.</tspan>
+    <tspan x="40" y="1286.0">Integrity records do not authenticate the original source or prove causal business value.</tspan>
+  </text>
+</svg>

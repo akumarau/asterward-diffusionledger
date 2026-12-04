@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="1350" viewBox="0 0 1330 1350" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Implemented prototype: Asterward Diffusion Ledger package architecture</title>
+  <desc id="diagram-desc">Implemented prototype boundaries, not enterprise deployment evidence. Editable Excalidraw source is supplied beside this SVG. Labels identify module responsibilities, data boundaries and failure paths.</desc>
+  <rect width="1330" height="1350" fill="#ffffff" />
+  <defs>
+    <marker id="arrow-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0078D4" />
+    </marker>
+    <marker id="arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#107c10" />
+    </marker>
+    <marker id="arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#495057" />
+    </marker>
+    <marker id="arrow-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e67700" />
+    </marker>
+  </defs>
+  <rect id="dl-core" x="20" y="580" width="1280" height="300" fill="none" stroke="#107c10" stroke-width="2" rx="0" />
+  <rect id="dl-model-boundary" x="20" y="940" width="420" height="260" fill="none" stroke="#e67700" stroke-width="2" rx="0" stroke-dasharray="9 6" />
+  <polyline id="dl-cli-app" points="215,300 655,380" fill="none" stroke="#495057" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2)" />
+  <polyline id="dl-api-app" points="655,300 655,380" fill="none" stroke="#495057" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2)" />
+  <polyline id="dl-bridge-app" points="1095,300 655,380" fill="none" stroke="#495057" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2)" />
+  <polyline id="dl-input-gate" points="410,460 460,460" fill="none" stroke="#0078D4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0)" />
+  <polyline id="dl-plan-gate" points="900,460 850,460" fill="none" stroke="#0078D4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0)" />
+  <polyline id="dl-gate-core" points="655,550 655,570" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="dl-model-edge" points="215,890 215,1010" fill="none" stroke="#e67700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#arrow-3)" marker-end="url(#arrow-3)" />
+  <polyline id="dl-review-edge" points="655,890 655,1010" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="dl-output-edge" points="1095,890 1095,1010" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <rect id="dl-cli" x="30" y="160" width="370" height="130" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="dl-cli-text" x="215.0" y="220.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="215.0" y="220.5">CLI + Windows launcher</tspan>
+    <tspan x="215.0" y="243.0">Analyse | attest | verify</tspan>
+  </text>
+  <rect id="dl-api" x="470" y="160" width="370" height="130" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="dl-api-text" x="655.0" y="220.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="655.0" y="220.5">Python library API</tspan>
+    <tspan x="655.0" y="243.0">Legacy facade retained</tspan>
+  </text>
+  <rect id="dl-bridge" x="910" y="160" width="370" height="130" fill="#f3f2f1" stroke="#495057" stroke-width="2" rx="12" />
+  <text id="dl-bridge-text" x="1095.0" y="220.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="1095.0" y="220.5">Optional handoff importer</tspan>
+    <tspan x="1095.0" y="243.0">Same core, not weaker rules</tspan>
+  </text>
+  <rect id="dl-input" x="30" y="390" width="370" height="150" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="dl-input-text" x="215.0" y="456.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="215.0" y="456.0">Exact input snapshots</tspan>
+    <tspan x="215.0" y="476.0">Aggregate usage + outcomes</tspan>
+    <tspan x="215.0" y="496.0">Hashes, sizes and role names</tspan>
+  </text>
+  <rect id="dl-gate" x="470" y="390" width="370" height="150" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-gate-text" x="655.0" y="456.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="655.0" y="456.0">Input and privacy gates</tspan>
+    <tspan x="655.0" y="476.0">Cohort floor of ten</tspan>
+    <tspan x="655.0" y="496.0">Retention and schema checks</tspan>
+  </text>
+  <rect id="dl-plan" x="910" y="390" width="370" height="150" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="dl-plan-text" x="1095.0" y="456.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1095.0" y="456.0">Declared review plan</tspan>
+    <tspan x="1095.0" y="476.0">Periods, thresholds and sources</tspan>
+    <tspan x="1095.0" y="496.0">Customer context kept separate</tspan>
+  </text>
+  <rect id="dl-analysis" x="50" y="690" width="270" height="150" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-analysis-text" x="185.0" y="760.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="185.0" y="760.5">Analysis + confidence</tspan>
+    <tspan x="185.0" y="783.0">Shared derivations</tspan>
+  </text>
+  <rect id="dl-template" x="370" y="690" width="270" height="150" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-template-text" x="505.0" y="760.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="505.0" y="760.5">Finite templates</tspan>
+    <tspan x="505.0" y="783.0">Exact eligible wording</tspan>
+  </text>
+  <rect id="dl-fields" x="690" y="690" width="270" height="150" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-fields-text" x="825.0" y="760.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="825.0" y="760.5">Field rule registry</tspan>
+    <tspan x="825.0" y="783.0">Every emitted path</tspan>
+  </text>
+  <rect id="dl-evidence" x="1010" y="690" width="270" height="150" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-evidence-text" x="1145.0" y="760.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="1145.0" y="760.5">Canonical evidence</tspan>
+    <tspan x="1145.0" y="783.0">Provenance and digest</tspan>
+  </text>
+  <rect id="dl-model" x="30" y="1020" width="370" height="160" fill="#fff3bf" stroke="#e67700" stroke-width="2" rx="12" />
+  <text id="dl-model-text" x="215.0" y="1086.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="215.0" y="1086.0">Optional narrator adapter</tspan>
+    <tspan x="215.0" y="1106.0">Eligible sentence IDs only</tspan>
+    <tspan x="215.0" y="1126.0">No raw source exports</tspan>
+  </text>
+  <rect id="dl-review" x="470" y="1020" width="370" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-review-text" x="655.0" y="1086.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="655.0" y="1086.0">Integrity + human review</tspan>
+    <tspan x="655.0" y="1106.0">Recompute owned invariants</tspan>
+    <tspan x="655.0" y="1126.0">Explicit reviewer decisions</tspan>
+  </text>
+  <rect id="dl-output" x="910" y="1020" width="370" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="dl-output-text" x="1095.0" y="1086.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1095.0" y="1086.0">Storage + output adapters</tspan>
+    <tspan x="1095.0" y="1106.0">JSON | Markdown | CLI</tspan>
+    <tspan x="1095.0" y="1126.0">No partial success artifacts</tspan>
+  </text>
+  <text id="dl-title" x="30" y="48" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="start">
+    <tspan x="30" y="48.0">Implemented prototype: Asterward Diffusion Ledger package architecture</tspan>
+  </text>
+  <text id="dl-subtitle" x="30" y="111" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
+    <tspan x="30" y="111.0">Deterministic evidence remains authoritative. A model is never required.</tspan>
+  </text>
+  <text id="dl-core-label" x="40" y="618" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="start">
+    <tspan x="40" y="618.0">Code owned evidence core | plan and pack 2.0 | field registry 2.1.1</tspan>
+  </text>
+  <text id="dl-model-label" x="50" y="969" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="50" y="969.0">Optional approved summary boundary</tspan>
+  </text>
+  <text id="dl-selection-label" x="235" y="909" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="235" y="909.0">selection, never claims</tspan>
+  </text>
+  <text id="dl-review-label" x="675" y="939" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="675" y="939.0">same canonical rules</tspan>
+  </text>
+  <text id="dl-output-label" x="1115" y="939" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="1115" y="939.0">validated pack</tspan>
+  </text>
+  <text id="dl-footer" x="30" y="1256" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
+    <tspan x="30" y="1256.0">Descriptive evidence is not causal impact. Integrity is not source authenticity or a legal signature.</tspan>
+    <tspan x="30" y="1276.0">Optimizer cost context stays outside the authoritative evidence pack.</tspan>
+  </text>
+</svg>

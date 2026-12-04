@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="1130" viewBox="0 0 1270 1130" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Implemented prototype: combined aggregate handoff</title>
+  <desc id="diagram-desc">Implemented prototype boundaries, not enterprise deployment evidence. Editable Excalidraw source is supplied beside this SVG. Labels identify module responsibilities, data boundaries and failure paths.</desc>
+  <rect width="1270" height="1130" fill="#ffffff" />
+  <defs>
+    <marker id="arrow-0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0078D4" />
+    </marker>
+    <marker id="arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#107c10" />
+    </marker>
+    <marker id="arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#e67700" />
+    </marker>
+  </defs>
+  <polyline id="br-usage-export" points="350,240 440,240" fill="none" stroke="#0078D4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0)" />
+  <polyline id="br-export-manifest" points="790,240 890,240" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="br-outcome-export" points="350,530 395,530 395,270 440,270" fill="none" stroke="#0078D4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0)" />
+  <polyline id="br-plan-export" points="350,810 415,810 415,300 440,300" fill="none" stroke="#0078D4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-0)" />
+  <polyline id="br-manifest-import" points="1070,330 1070,440" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="br-import-cost" points="890,530 790,530" fill="none" stroke="#e67700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2)" />
+  <polyline id="br-import-ledger" points="1070,620 1070,720" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="br-ledger-review" points="890,810 790,810" fill="none" stroke="#107c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-1)" />
+  <polyline id="br-cost-display" points="615,620 615,720" fill="none" stroke="#e67700" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-2)" />
+  <rect id="br-usage" x="40" y="160" width="300" height="160" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="br-usage-text" x="190.0" y="226.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="190.0" y="226.0">Synthetic usage inputs</tspan>
+    <tspan x="190.0" y="246.0">Explicit fictional population</tspan>
+    <tspan x="190.0" y="266.0">Declared accounting basis</tspan>
+  </text>
+  <rect id="br-export" x="450" y="160" width="330" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="br-export-text" x="615.0" y="226.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="615.0" y="226.0">Optimizer producer</tspan>
+    <tspan x="615.0" y="246.0">Normalize usage and costs</tspan>
+    <tspan x="615.0" y="266.0">Validate the synthetic bundle</tspan>
+  </text>
+  <rect id="br-manifest" x="900" y="160" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="br-manifest-text" x="1070.0" y="226.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1070.0" y="226.0">Versioned handoff bundle</tspan>
+    <tspan x="1070.0" y="246.0">Fixed roles and exact hashes</tspan>
+    <tspan x="1070.0" y="266.0">Approved fixture provenance</tspan>
+  </text>
+  <rect id="br-outcomes" x="40" y="450" width="300" height="160" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="br-outcomes-text" x="190.0" y="516.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="190.0" y="516.0">Independent outcome fixture</tspan>
+    <tspan x="190.0" y="536.0">Cycle time and completed work</tspan>
+    <tspan x="190.0" y="556.0">Not inferred from token cost</tspan>
+  </text>
+  <rect id="br-import" x="900" y="450" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="br-import-text" x="1070.0" y="516.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1070.0" y="516.0">Ledger handoff importer</tspan>
+    <tspan x="1070.0" y="536.0">Validate bounded snapshots</tspan>
+    <tspan x="1070.0" y="556.0">No reopening changed inputs</tspan>
+  </text>
+  <rect id="br-cost" x="450" y="450" width="330" height="160" fill="#fff3bf" stroke="#e67700" stroke-width="2" rx="12" />
+  <text id="br-cost-text" x="615.0" y="516.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="615.0" y="516.0">Separate cost context</tspan>
+    <tspan x="615.0" y="536.0">Completeness and limits visible</tspan>
+    <tspan x="615.0" y="556.0">Not in authoritative evidence</tspan>
+  </text>
+  <rect id="br-plan" x="40" y="730" width="300" height="160" fill="#cfe4fa" stroke="#0078D4" stroke-width="2" rx="12" />
+  <text id="br-plan-text" x="190.0" y="796.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="190.0" y="796.0">Declared review plan</tspan>
+    <tspan x="190.0" y="816.0">Periods and finance sources</tspan>
+    <tspan x="190.0" y="836.0">Not overwritten by costs</tspan>
+  </text>
+  <rect id="br-ledger" x="900" y="730" width="340" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="br-ledger-text" x="1070.0" y="796.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="1070.0" y="796.0">Existing ledger core</tspan>
+    <tspan x="1070.0" y="816.0">Same privacy and schema 2.0</tspan>
+    <tspan x="1070.0" y="836.0">Deterministic evidence</tspan>
+  </text>
+  <rect id="br-review" x="450" y="730" width="330" height="160" fill="#dff6dd" stroke="#107c10" stroke-width="2" rx="12" />
+  <text id="br-review-text" x="615.0" y="796.0" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <tspan x="615.0" y="796.0">Presenter and human reviewer</tspan>
+    <tspan x="615.0" y="816.0">Separate cost and outcome views</tspan>
+    <tspan x="615.0" y="836.0">Review binds the ledger pack</tspan>
+  </text>
+  <rect id="br-stop" x="40" y="980" width="1200" height="120" fill="#fde7e9" stroke="#d13438" stroke-width="2" rx="12" />
+  <text id="br-stop-text" x="640.0" y="1035.5" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="18" text-anchor="middle">
+    <tspan x="640.0" y="1035.5">Refuse before analysis: unapproved fixture, small cohort, wrong hash, unknown role or changed bytes.</tspan>
+    <tspan x="640.0" y="1058.0">A real handoff is not proof that cost changes caused business outcomes.</tspan>
+  </text>
+  <text id="br-title" x="40" y="48" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="start">
+    <tspan x="40" y="48.0">Implemented prototype: combined aggregate handoff</tspan>
+  </text>
+  <text id="br-subtitle" x="40" y="111" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="start">
+    <tspan x="40" y="111.0">Independent packages. Synthetic evidence. No person level join or automatic ROI claim.</tspan>
+  </text>
+  <text id="br-cost-label" x="805" y="479" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="805" y="479.0">sidecar</tspan>
+  </text>
+  <text id="br-core-label" x="1090" y="659" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="1090" y="659.0">usage + outcome</tspan>
+    <tspan x="1090" y="676.5">+ plan</tspan>
+  </text>
+  <text id="br-view-label" x="635" y="669" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start">
+    <tspan x="635" y="669.0">context only</tspan>
+  </text>
+</svg>

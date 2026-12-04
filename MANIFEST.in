@@ -1,0 +1,10 @@
+include README.md LICENSE AGENTS.md requirements.txt CHANGELOG.md
+recursive-include agent *.md
+recursive-include .github/agents *.md
+recursive-include docs *.md *.svg *.excalidraw
+recursive-include launchers *.ps1
+recursive-include tools *.py
+recursive-include tests *.py
+recursive-include data *.csv *.json
+recursive-include golden *.json
+recursive-include diffusionledger_core/resources *.json *.csv

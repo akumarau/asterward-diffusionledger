@@ -1,0 +1,17 @@
+period,cohort_id,cohort_size,active_users,usage_events
+2026-W23,case_ops_alpha,9,8,24
+2026-W23,case_ops_beta,18,5,15
+2026-W24,case_ops_alpha,24,9,30
+2026-W24,case_ops_beta,18,6,18
+2026-W25,case_ops_alpha,24,10,34
+2026-W25,case_ops_beta,18,7,21
+2026-W26,case_ops_alpha,24,11,38
+2026-W26,case_ops_beta,18,8,24
+2026-W27,case_ops_alpha,24,15,55
+2026-W27,case_ops_beta,18,11,39
+2026-W28,case_ops_alpha,24,17,64
+2026-W28,case_ops_beta,18,13,48
+2026-W29,case_ops_alpha,24,18,70
+2026-W29,case_ops_beta,18,14,53
+2026-W30,case_ops_alpha,24,19,76
+2026-W30,case_ops_beta,18,15,60

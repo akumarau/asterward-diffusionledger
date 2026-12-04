@@ -1,0 +1,822 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "local-design",
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": 20
+  },
+  "files": {},
+  "elements": [
+    {
+      "id": "dl-core",
+      "type": "rectangle",
+      "x": 20,
+      "y": 580,
+      "width": 1280,
+      "height": 300,
+      "strokeColor": "#107c10",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0
+    },
+    {
+      "id": "dl-model-boundary",
+      "type": "rectangle",
+      "x": 20,
+      "y": 940,
+      "width": 420,
+      "height": 260,
+      "strokeColor": "#e67700",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "roughness": 0
+    },
+    {
+      "id": "dl-cli-app",
+      "type": "arrow",
+      "x": 215,
+      "y": 300,
+      "width": 440,
+      "height": 80,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          440,
+          80
+        ]
+      ],
+      "strokeColor": "#495057",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-api-app",
+      "type": "arrow",
+      "x": 655,
+      "y": 300,
+      "width": 0,
+      "height": 80,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "strokeColor": "#495057",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-bridge-app",
+      "type": "arrow",
+      "x": 1095,
+      "y": 300,
+      "width": 440,
+      "height": 80,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -440,
+          80
+        ]
+      ],
+      "strokeColor": "#495057",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-input-gate",
+      "type": "arrow",
+      "x": 410,
+      "y": 460,
+      "width": 50,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          50,
+          0
+        ]
+      ],
+      "strokeColor": "#0078D4",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-plan-gate",
+      "type": "arrow",
+      "x": 900,
+      "y": 460,
+      "width": 50,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -50,
+          0
+        ]
+      ],
+      "strokeColor": "#0078D4",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-gate-core",
+      "type": "arrow",
+      "x": 655,
+      "y": 550,
+      "width": 0,
+      "height": 20,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-model-edge",
+      "type": "arrow",
+      "x": 215,
+      "y": 890,
+      "width": 0,
+      "height": 120,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          120
+        ]
+      ],
+      "strokeColor": "#e67700",
+      "strokeWidth": 2,
+      "startArrowhead": "arrow",
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-review-edge",
+      "type": "arrow",
+      "x": 655,
+      "y": 890,
+      "width": 0,
+      "height": 120,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          120
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-output-edge",
+      "type": "arrow",
+      "x": 1095,
+      "y": 890,
+      "width": 0,
+      "height": 120,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          120
+        ]
+      ],
+      "strokeColor": "#107c10",
+      "strokeWidth": 2,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "dl-cli",
+      "type": "rectangle",
+      "x": 30,
+      "y": 160,
+      "width": 370,
+      "height": 130,
+      "strokeColor": "#0078D4",
+      "backgroundColor": "#cfe4fa",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-cli-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-cli-text",
+      "type": "text",
+      "x": 50,
+      "y": 180,
+      "width": 330,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "CLI + Windows launcher\nAnalyse | attest | verify",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-cli"
+    },
+    {
+      "id": "dl-api",
+      "type": "rectangle",
+      "x": 470,
+      "y": 160,
+      "width": 370,
+      "height": 130,
+      "strokeColor": "#0078D4",
+      "backgroundColor": "#cfe4fa",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-api-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-api-text",
+      "type": "text",
+      "x": 490,
+      "y": 180,
+      "width": 330,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Python library API\nLegacy facade retained",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-api"
+    },
+    {
+      "id": "dl-bridge",
+      "type": "rectangle",
+      "x": 910,
+      "y": 160,
+      "width": 370,
+      "height": 130,
+      "strokeColor": "#495057",
+      "backgroundColor": "#f3f2f1",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-bridge-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-bridge-text",
+      "type": "text",
+      "x": 930,
+      "y": 180,
+      "width": 330,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Optional handoff importer\nSame core, not weaker rules",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-bridge"
+    },
+    {
+      "id": "dl-input",
+      "type": "rectangle",
+      "x": 30,
+      "y": 390,
+      "width": 370,
+      "height": 150,
+      "strokeColor": "#0078D4",
+      "backgroundColor": "#cfe4fa",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-input-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-input-text",
+      "type": "text",
+      "x": 50,
+      "y": 410,
+      "width": 330,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Exact input snapshots\nAggregate usage + outcomes\nHashes, sizes and role names",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-input"
+    },
+    {
+      "id": "dl-gate",
+      "type": "rectangle",
+      "x": 470,
+      "y": 390,
+      "width": 370,
+      "height": 150,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-gate-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-gate-text",
+      "type": "text",
+      "x": 490,
+      "y": 410,
+      "width": 330,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Input and privacy gates\nCohort floor of ten\nRetention and schema checks",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-gate"
+    },
+    {
+      "id": "dl-plan",
+      "type": "rectangle",
+      "x": 910,
+      "y": 390,
+      "width": 370,
+      "height": 150,
+      "strokeColor": "#0078D4",
+      "backgroundColor": "#cfe4fa",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-plan-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-plan-text",
+      "type": "text",
+      "x": 930,
+      "y": 410,
+      "width": 330,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Declared review plan\nPeriods, thresholds and sources\nCustomer context kept separate",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-plan"
+    },
+    {
+      "id": "dl-analysis",
+      "type": "rectangle",
+      "x": 50,
+      "y": 690,
+      "width": 270,
+      "height": 150,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-analysis-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-analysis-text",
+      "type": "text",
+      "x": 70,
+      "y": 720,
+      "width": 230,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Analysis + confidence\nShared derivations",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-analysis"
+    },
+    {
+      "id": "dl-template",
+      "type": "rectangle",
+      "x": 370,
+      "y": 690,
+      "width": 270,
+      "height": 150,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-template-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-template-text",
+      "type": "text",
+      "x": 390,
+      "y": 720,
+      "width": 230,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Finite templates\nExact eligible wording",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-template"
+    },
+    {
+      "id": "dl-fields",
+      "type": "rectangle",
+      "x": 690,
+      "y": 690,
+      "width": 270,
+      "height": 150,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-fields-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-fields-text",
+      "type": "text",
+      "x": 710,
+      "y": 720,
+      "width": 230,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Field rule registry\nEvery emitted path",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-fields"
+    },
+    {
+      "id": "dl-evidence",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 690,
+      "width": 270,
+      "height": 150,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-evidence-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-evidence-text",
+      "type": "text",
+      "x": 1030,
+      "y": 720,
+      "width": 230,
+      "height": 90,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Canonical evidence\nProvenance and digest",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-evidence"
+    },
+    {
+      "id": "dl-model",
+      "type": "rectangle",
+      "x": 30,
+      "y": 1020,
+      "width": 370,
+      "height": 160,
+      "strokeColor": "#e67700",
+      "backgroundColor": "#fff3bf",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-model-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-model-text",
+      "type": "text",
+      "x": 50,
+      "y": 1040,
+      "width": 330,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Optional narrator adapter\nEligible sentence IDs only\nNo raw source exports",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-model"
+    },
+    {
+      "id": "dl-review",
+      "type": "rectangle",
+      "x": 470,
+      "y": 1020,
+      "width": 370,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-review-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-review-text",
+      "type": "text",
+      "x": 490,
+      "y": 1040,
+      "width": 330,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Integrity + human review\nRecompute owned invariants\nExplicit reviewer decisions",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-review"
+    },
+    {
+      "id": "dl-output",
+      "type": "rectangle",
+      "x": 910,
+      "y": 1020,
+      "width": 370,
+      "height": 160,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [
+        {
+          "id": "dl-output-text",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "dl-output-text",
+      "type": "text",
+      "x": 930,
+      "y": 1040,
+      "width": 330,
+      "height": 120,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Storage + output adapters\nJSON | Markdown | CLI\nNo partial success artifacts",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "dl-output"
+    },
+    {
+      "id": "dl-title",
+      "type": "text",
+      "x": 30,
+      "y": 20,
+      "width": 1200,
+      "height": 70,
+      "fontSize": 28,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Implemented prototype: Asterward Diffusion Ledger package architecture",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-subtitle",
+      "type": "text",
+      "x": 30,
+      "y": 95,
+      "width": 1200,
+      "height": 40,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Deterministic evidence remains authoritative. A model is never required.",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-core-label",
+      "type": "text",
+      "x": 40,
+      "y": 600,
+      "width": 1160,
+      "height": 45,
+      "fontSize": 18,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Code owned evidence core | plan and pack 2.0 | field registry 2.1.1",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-model-label",
+      "type": "text",
+      "x": 50,
+      "y": 955,
+      "width": 360,
+      "height": 35,
+      "fontSize": 14,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Optional approved summary boundary",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-selection-label",
+      "type": "text",
+      "x": 235,
+      "y": 895,
+      "width": 190,
+      "height": 35,
+      "fontSize": 14,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "selection, never claims",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-review-label",
+      "type": "text",
+      "x": 675,
+      "y": 925,
+      "width": 190,
+      "height": 35,
+      "fontSize": 14,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "same canonical rules",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-output-label",
+      "type": "text",
+      "x": 1115,
+      "y": 925,
+      "width": 170,
+      "height": 35,
+      "fontSize": 14,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "validated pack",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "dl-footer",
+      "type": "text",
+      "x": 30,
+      "y": 1240,
+      "width": 1240,
+      "height": 80,
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#000000",
+      "text": "Descriptive evidence is not causal impact. Integrity is not source authenticity or a legal signature.\nOptimizer cost context stays outside the authoritative evidence pack.",
+      "textAlign": "left",
+      "verticalAlign": "top"
+    }
+  ]
+}

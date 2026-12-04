@@ -1,0 +1,626 @@
+{
+  "attestations": [],
+  "evidence": {
+    "analysis": {
+      "association": {
+        "baseline_cycle_time_slope_hours_per_period": -1.0,
+        "correlation_used_for_confidence": false,
+        "directional_consistency": 1.0,
+        "exploratory_review_window_correlation": -0.9717,
+        "exploratory_threshold_met": true,
+        "interpretation_code": "association.preexisting_favourable_trend",
+        "pre_existing_favourable_cycle_time_trend": true,
+        "review_cycle_time_slope_hours_per_period": -2.85,
+        "review_window_paired_observations": 8,
+        "slope_change_hours_per_period": -1.85
+      },
+      "baseline": {
+        "cycle_time": {
+          "cohort_period_observations": 8,
+          "completed_items": 226,
+          "median_cohort_period_cycle_time_hours": 47.0
+        },
+        "usage": {
+          "active_user_rate": 0.381,
+          "active_users": 64,
+          "cohort_exposures": 168,
+          "events_per_active_user": 3.1875,
+          "usage_events": 204
+        }
+      },
+      "changes": {
+        "active_user_rate_percent": 90.6,
+        "active_user_rate_percentage_points": 34.52,
+        "cycle_time_percent": -23.4
+      },
+      "cohort_ids": [
+        "case_ops_alpha",
+        "case_ops_beta"
+      ],
+      "comparative_metrics_suppressed": false,
+      "confidence": {
+        "claim_ceiling_id": "ceiling.descriptive_association",
+        "grade": "Moderate",
+        "reason_codes": [
+          "confidence.thresholds_passed",
+          "confidence.cycle_favourable",
+          "confidence.consistency_passed",
+          "confidence.preexisting_trend",
+          "confidence.moderate_confounder",
+          "confidence.quality_missing"
+        ],
+        "recommended_action_id": "action.require_quality"
+      },
+      "coverage": {
+        "baseline": {
+          "cycle_time_observations": 8,
+          "expected_observations": 8,
+          "paired_observations": 8,
+          "paired_ratio": 1.0,
+          "usage_observations": 8
+        },
+        "review": {
+          "cycle_time_observations": 8,
+          "expected_observations": 8,
+          "paired_observations": 8,
+          "paired_ratio": 1.0,
+          "usage_observations": 8
+        }
+      },
+      "review": {
+        "cycle_time": {
+          "cohort_period_observations": 8,
+          "completed_items": 284,
+          "median_cohort_period_cycle_time_hours": 36.0
+        },
+        "usage": {
+          "active_user_rate": 0.7262,
+          "active_users": 122,
+          "cohort_exposures": 168,
+          "events_per_active_user": 3.8115,
+          "usage_events": 465
+        }
+      }
+    },
+    "authoritative_claims": [
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "claim.descriptive_cooccurrence",
+        "text": "Aggregate usage increased while median cohort period cycle time decreased."
+      }
+    ],
+    "authority_contract": {
+      "authoritative_text_source": "system_template",
+      "coherent_source_rewrite_detection": false,
+      "contract_version": "2.0",
+      "customer_context_influence": "excluded_from_calculations_grades_and_claims",
+      "customer_context_source": "customer_provided",
+      "customer_context_verification": "unverified",
+      "external_authenticity_scope": "requires_original_inputs_or_signatures",
+      "internal_consistency_scope": "schema_semantics_and_digest_integrity",
+      "legal_signature": false,
+      "model_role": "eligible_template_id_selector_only",
+      "reviewer_scope": "digest_bound_review_not_assertion_endorsement",
+      "structural_text_sources": {
+        "analysis.cohort_ids": "customer_provided_identifier",
+        "input_manifest.*.role": "system_defined_input_role",
+        "input_manifest.*.rows": "source_row_count_bound_to_analysis_observations",
+        "input_manifest.*.sha256": "exact_input_bytes_digest",
+        "input_manifest.*.size_bytes": "exact_input_bytes_size",
+        "structured_plan.initiative_id": "customer_provided_identifier",
+        "structured_plan.periods": "customer_provided_validated_code",
+        "structured_plan.status_codes": "customer_provided_validated_enum"
+      },
+      "template_registry_version": "2.0",
+      "universal_arbitrary_english_detection": false
+    },
+    "customer_context": {
+      "authoritative": false,
+      "influence": "excluded_from_calculations_grades_and_claims",
+      "records": [
+        {
+          "authoritative": false,
+          "id": "initiative.name",
+          "source": "customer_provided",
+          "value": "Synthetic service request drafting trial",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "initiative.workflow",
+          "source": "customer_provided",
+          "value": "Service request response drafting",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "initiative.decision_question",
+          "source": "customer_provided",
+          "value": "Should reviewers continue this workflow trial using stronger evidence?",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "measure.label",
+          "source": "customer_provided",
+          "value": "Median cycle time",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "owner.business_role",
+          "source": "customer_provided",
+          "value": "Synthetic operations manager",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "owner.finance_role",
+          "source": "customer_provided",
+          "value": "Synthetic finance reviewer",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "quality.notes",
+          "source": "customer_provided",
+          "value": "No aggregate quality measure accompanies this prototype dataset.",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "financial.status",
+          "source": "customer_provided",
+          "value": "customer_supplied_synthetic_scenario",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "intervention.0.description",
+          "source": "customer_provided",
+          "value": "A structured drafting checklist started before the review window.",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "intervention.1.description",
+          "source": "customer_provided",
+          "value": "Managers received weekly coaching about verification and escalation practices.",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "confounder.0.description",
+          "source": "customer_provided",
+          "value": "Seasonal demand changed slightly during the review window.",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "financial.aud.basis",
+          "source": "customer_provided",
+          "value": "Synthetic annual planning value supplied for demonstration only.",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "financial.usd.basis",
+          "source": "customer_provided",
+          "value": "Synthetic annual planning value supplied for demonstration only.",
+          "verification_status": "unverified"
+        },
+        {
+          "authoritative": false,
+          "id": "financial.exchange_rate.source",
+          "source": "customer_provided",
+          "value": "Synthetic demonstration input, not a current market rate.",
+          "verification_status": "unverified"
+        }
+      ],
+      "source": "customer_provided",
+      "verification_status": "unverified"
+    },
+    "field_rule_registry": {
+      "digest": "da5922a7485f1e599c7248a681e22799282e0e74eccf690c40ca3bc4c49bcc5f",
+      "version": "2.1.1"
+    },
+    "financial_values": {
+      "aud": {
+        "amount": 120000.0,
+        "derivation": "supplied_value",
+        "source": "customer_provided"
+      },
+      "currency_consistency": {
+        "declared_usd_per_aud": 0.65,
+        "implied_usd_per_aud": 0.65,
+        "within_two_percent": true
+      },
+      "exchange_rate": {
+        "as_of_date": "2026-08-31",
+        "source": "customer_provided",
+        "usd_per_aud": 0.65
+      },
+      "usd": {
+        "amount": 78000.0,
+        "derivation": "supplied_value",
+        "source": "customer_provided"
+      },
+      "verified_by_system": false
+    },
+    "input_manifest": {
+      "baseline_plan": {
+        "role": "baseline_plan",
+        "rows": 1,
+        "sha256": "b054f1f2dce88ffb9218d3aac27d4e9359fbe36d390eeedfa222c0866afa60a9",
+        "size_bytes": 2219
+      },
+      "cycle_time_aggregates": {
+        "role": "cycle_time_aggregates",
+        "rows": 16,
+        "sha256": "0ee2091b75aefb1ae4f2dec6043ad50dad4b5bd9d9550bd2f0e14178f05bd457",
+        "size_bytes": 606
+      },
+      "usage_aggregates": {
+        "role": "usage_aggregates",
+        "rows": 16,
+        "sha256": "17bef6d826d4c5c9eeb0cb734cfd14849208c784914c69d2ef2d355acaf33415",
+        "size_bytes": 586
+      }
+    },
+    "limitations": [
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "limitation.synthetic_permissions",
+        "text": "This synthetic dataset cannot demonstrate production data permissions."
+      },
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "limitation.time_trends",
+        "text": "Exploratory correlation remains vulnerable to shared time trends."
+      },
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "limitation.differencing",
+        "text": "The cohort rule cannot prevent differencing across repeated periods."
+      },
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "limitation.quality_missing",
+        "text": "No quality measure was supplied for this demonstration."
+      },
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "limitation.finance_supplied",
+        "text": "Customer-supplied financial values remain unverified scenario inputs."
+      },
+      {
+        "registry_version": "2.0",
+        "source": "system_template",
+        "template_id": "limitation.confounders",
+        "text": "Review periods may contain other unrecorded operational confounders."
+      }
+    ],
+    "narrative": {
+      "mode": "deterministic",
+      "model_error": null,
+      "registry_version": "2.0",
+      "sentence_ids": [
+        "narrative.usage",
+        "narrative.cycle_time",
+        "narrative.association",
+        "narrative.confidence"
+      ],
+      "source": "system_template",
+      "status": "model_not_requested",
+      "text": "Aggregate active usage increased from 38.1% to 72.6%. Median cohort period cycle time decreased from 47.0 hours to 36.0 hours. These changes occurred together without evidence establishing causal attribution. Evidence confidence is moderate under declared review thresholds."
+    },
+    "observation_roots": {
+      "cycle_time": [
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 30,
+          "median_cycle_time_hours": 50.0,
+          "period": "2026-W23"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 22,
+          "median_cycle_time_hours": 47.0,
+          "period": "2026-W23"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 32,
+          "median_cycle_time_hours": 49.0,
+          "period": "2026-W24"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 23,
+          "median_cycle_time_hours": 46.0,
+          "period": "2026-W24"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 34,
+          "median_cycle_time_hours": 48.0,
+          "period": "2026-W25"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 24,
+          "median_cycle_time_hours": 45.0,
+          "period": "2026-W25"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 36,
+          "median_cycle_time_hours": 47.0,
+          "period": "2026-W26"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 25,
+          "median_cycle_time_hours": 44.0,
+          "period": "2026-W26"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 38,
+          "median_cycle_time_hours": 42.0,
+          "period": "2026-W27"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 27,
+          "median_cycle_time_hours": 40.0,
+          "period": "2026-W27"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 40,
+          "median_cycle_time_hours": 38.0,
+          "period": "2026-W28"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 29,
+          "median_cycle_time_hours": 37.0,
+          "period": "2026-W28"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 42,
+          "median_cycle_time_hours": 35.0,
+          "period": "2026-W29"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 31,
+          "median_cycle_time_hours": 34.0,
+          "period": "2026-W29"
+        },
+        {
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "completed_items": 44,
+          "median_cycle_time_hours": 33.0,
+          "period": "2026-W30"
+        },
+        {
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "completed_items": 33,
+          "median_cycle_time_hours": 32.0,
+          "period": "2026-W30"
+        }
+      ],
+      "usage": [
+        {
+          "active_users": 8,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W23",
+          "usage_events": 24
+        },
+        {
+          "active_users": 5,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W23",
+          "usage_events": 15
+        },
+        {
+          "active_users": 9,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W24",
+          "usage_events": 30
+        },
+        {
+          "active_users": 6,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W24",
+          "usage_events": 18
+        },
+        {
+          "active_users": 10,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W25",
+          "usage_events": 34
+        },
+        {
+          "active_users": 7,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W25",
+          "usage_events": 21
+        },
+        {
+          "active_users": 11,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W26",
+          "usage_events": 38
+        },
+        {
+          "active_users": 8,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W26",
+          "usage_events": 24
+        },
+        {
+          "active_users": 15,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W27",
+          "usage_events": 55
+        },
+        {
+          "active_users": 11,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W27",
+          "usage_events": 39
+        },
+        {
+          "active_users": 17,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W28",
+          "usage_events": 64
+        },
+        {
+          "active_users": 13,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W28",
+          "usage_events": 48
+        },
+        {
+          "active_users": 18,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W29",
+          "usage_events": 70
+        },
+        {
+          "active_users": 14,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W29",
+          "usage_events": 53
+        },
+        {
+          "active_users": 19,
+          "cohort_id": "case_ops_alpha",
+          "cohort_size": 24,
+          "period": "2026-W30",
+          "usage_events": 76
+        },
+        {
+          "active_users": 15,
+          "cohort_id": "case_ops_beta",
+          "cohort_size": 18,
+          "period": "2026-W30",
+          "usage_events": 60
+        }
+      ]
+    },
+    "privacy": {
+      "differencing_risk": "requires_customer_privacy_review",
+      "individual_scoring": "not_implemented",
+      "minimum_cohort_size": 10,
+      "person_level_joins": "not_implemented",
+      "prompt_content": "excluded_by_schema",
+      "status": "passed"
+    },
+    "retention": {
+      "derived_aggregates_retained": true,
+      "maximum_raw_retention_days": 90,
+      "raw_copies_created": false,
+      "raw_retention_days": 0,
+      "source_files_modified": false
+    },
+    "review_policy": {
+      "attestation_scope": "complete_structured_pack",
+      "customer_assertions_endorsed": false,
+      "legal_signature": false
+    },
+    "run_id": "10231c1a8be8692c",
+    "schema_version": "2.0",
+    "status": "ready_for_review",
+    "structured_plan": {
+      "as_of_date": "2026-08-31",
+      "baseline_periods": [
+        "2026-W23",
+        "2026-W24",
+        "2026-W25",
+        "2026-W26"
+      ],
+      "data_classification": "synthetic",
+      "initiative_id": "DL-DEMO-001",
+      "interventions": [
+        {
+          "context_id": "intervention.0.description",
+          "period": "2026-W27"
+        },
+        {
+          "context_id": "intervention.1.description",
+          "period": "2026-W27"
+        }
+      ],
+      "known_confounders": [
+        {
+          "severity": "moderate",
+          "status": "documented"
+        }
+      ],
+      "measure": {
+        "direction": "lower",
+        "field": "median_cycle_time_hours",
+        "unit": "hours"
+      },
+      "quality_guardrail_available": false,
+      "raw_retention_days": 0,
+      "review_periods": [
+        "2026-W27",
+        "2026-W28",
+        "2026-W29",
+        "2026-W30"
+      ],
+      "thresholds": {
+        "minimum_absolute_correlation": 0.5,
+        "minimum_completed_items_per_window": 180,
+        "minimum_directional_consistency": 0.75,
+        "minimum_period_coverage_ratio": 1.0
+      }
+    }
+  },
+  "pack_digest": "0da14f60a9e9bd038e44532b659e2d4a9e51823f9b67210d52fdc60060f37f45",
+  "run_id": "10231c1a8be8692c",
+  "schema_version": "2.0"
+}

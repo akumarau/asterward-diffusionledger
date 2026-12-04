@@ -1,0 +1,2 @@
+diffusionledger_core/resources/*.csv text eol=lf
+diffusionledger_core/resources/*.json text eol=lf
