@@ -9,7 +9,7 @@ activity changed. This prototype turns approved aggregate exports into a
 reviewable evidence pack. It refuses unsafe data, avoids causal claims and
 leaves every decision with a human reviewer.
 
-Background article: link added on publication.
+Background article: [Your AI dashboard shows activity. Your CFO wants evidence.](https://www.linkedin.com/pulse/your-ai-dashboard-shows-activity-cfo-wants-evidence-anupam-kumar-ia0xe/)
 
 > **Status:** working prototype on synthetic data. Not production software.
 > Demonstrations on request: contact@asterward.com.au
