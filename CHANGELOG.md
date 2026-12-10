@@ -1,5 +1,58 @@
 # Asterward Diffusion Ledger changelog
 
+## 0.5.0: Trend fields for few cohorts and an export inspector (2026-12-10)
+
+### Changed
+
+- Field registry is now `2.5.0`. It still has 267 path rules. No field is
+  added, removed or renamed. Plan and pack schema stay `2.0`. Template
+  registry stays `2.1`. Packs written under registry `2.4.0` no longer
+  verify.
+- The slope, projection and tolerance fields in `analysis.association` now
+  read each cohort against its own baseline. Each cohort observation is
+  divided by that cohort's mean baseline cycle time. The period value is the
+  median of those ratios across cohorts, multiplied by the pooled baseline
+  median so it stays in hours. Earlier registries used the raw median across
+  cohorts, which carried the cohorts' different starting levels as noise.
+- A cohort with no baseline observation is left out of the trend fields.
+- Headline medians, percentage change and directional consistency do not
+  change.
+- The golden output is regenerated for this intentional contract change. Six
+  trend values move slightly in each golden pack. Grades, reasons and wording
+  do not change.
+
+### Added
+
+- Three synthetic scenarios with three adopter cohorts:
+  `few_adopter_cohorts`, `few_cohorts_prior_trend` and
+  `few_cohorts_no_effect`. There are now fourteen scenarios and 7,000
+  robustness runs. The eleven earlier scenario inputs regenerate byte for
+  byte.
+- Command `inspect-export`. It reports the structure of a usage export:
+  layout, column names or JSON paths, value kinds, date formats and counts,
+  with a fit list for the matching intake adapter. No cell value, JSON value,
+  date, number from the data or person key reaches the report. Names that
+  read as data are withheld, and `--withhold-names` leaves out every name.
+  See `docs/INTAKE_ADAPTERS.md`.
+
+### Measured effect across 500 seeds
+
+- Real effect with three adopter cohorts graded Moderate: 390 runs before,
+  469 after.
+- Continuing prior trend with three cohorts graded Moderate: 12 before, 6
+  after.
+- No effect with three cohorts graded Moderate: 4 before, 3 after.
+- Continuing prior trend with six cohorts graded Moderate: 11 before, 19
+  after. The two prior trend scenarios together give 25 of 1,000 runs, the
+  2.5% rate the tolerance is designed for.
+- `mixed_cohort_levels` graded Moderate: 453 before, 500 after.
+
+### Fixed
+
+- Three scenario tests added in 0.4.0 sat below the line that starts the
+  test run, so they never ran. They run now and pass unchanged.
+- All 272 tests pass.
+
 ## 0.4.0: Quality evidence, comparison cohort and a High grade (2026-12-10)
 
 ### Added

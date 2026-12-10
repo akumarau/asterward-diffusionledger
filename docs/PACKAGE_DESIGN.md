@@ -2,7 +2,7 @@
 
 Design version: 1.0.0. Date: 2026-10-08.
 
-Status: implemented reference release 0.4.0. See [module handover](MODULES.md) for the
+Status: implemented reference release 0.5.0. See [module handover](MODULES.md) for the
 actual extracted boundaries and [installation](INSTALLATION.md) for artifacts.
 Evidence contract and model authority are unchanged.
 
@@ -44,7 +44,7 @@ Extraction preserved the final active bindings, shared derivations and registry
 initializers. Do not restore an earlier shadowed definition from history by name.
 
 Preserve plan and pack schema `2.0`, template registry `2.1` and field registry
-`2.4.0`. Do not bump an evidence version merely because files move.
+`2.5.0`. Do not bump an evidence version merely because files move.
 
 Generation and verification must share canonical derivation helpers. Replacing
 exact checks with a digest check or free text model review is not a refactor.

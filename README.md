@@ -13,7 +13,7 @@ that produced it.
 
 Background article: [Your AI dashboard shows activity. Your CFO wants evidence.](https://www.linkedin.com/pulse/your-ai-dashboard-shows-activity-cfo-wants-evidence-anupam-kumar-ia0xe/)
 
-> **Status:** reference implementation, release 0.4.0. Tested thoroughly and
+> **Status:** reference implementation, release 0.5.0. Tested thoroughly and
 > validated on calibrated synthetic enterprise data. Production pilots with
 > design partners are the next stage. See [validation status](#validation-status).
 > Demonstrations on request: contact@asterward.com.au
@@ -41,13 +41,13 @@ against. Roles are `finance_reviewer`, `business_owner` and
 
 ### Independent verification
 
-The verifier ships as one file, `diffusionledger-verify-0.4.0.pyz`. It needs
+The verifier ships as one file, `diffusionledger-verify-0.5.0.pyz`. It needs
 Python 3.11 or newer and nothing else. It reads files only. It never calls a
 model, starts a process or opens a network connection, and a test enforces
 that.
 
 ```powershell
-python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.attested.json
+python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.attested.json
 ```
 
 The report starts with the verifier version, its registry and the pack file
@@ -103,7 +103,7 @@ on it comes from an attested and verified evidence pack.
 python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
 python .\diffusionledger.py attest --pack .\output\evidence_pack.json --reviewer-role finance_reviewer --reviewer-reference FIN_REVIEWER_01 --decision revise --review-date 2026-09-01 --reason-code quality_evidence_required --output .\output\evidence_pack.attested.json
 python .\tools\build_verifier.py
-python -I .\dist\diffusionledger-verify-0.4.0.pyz .\output\evidence_pack.attested.json --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json
+python -I .\dist\diffusionledger-verify-0.5.0.pyz .\output\evidence_pack.attested.json --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json
 ```
 
 The package is an independently installable Python library and command line
@@ -154,10 +154,10 @@ Deterministic calculations remain authoritative throughout every processing stag
 
 | Area | Status | Evidence |
 |---|---|---|
-| Deterministic pipeline, privacy floor, evidence contract, integrity verification and the standalone verifier | Tested thoroughly | 221 automated tests, all passing. See [test results](#test-results). |
-| Behaviour under realistic noise, missing data and null effects | Validated on calibrated synthetic enterprise data | Eleven seeded scenarios and 5,500 robustness runs. See below. |
+| Deterministic pipeline, privacy floor, evidence contract, integrity verification and the standalone verifier | Tested thoroughly | 272 automated tests, all passing. See [test results](#test-results). |
+| Behaviour under realistic noise, missing data and null effects | Validated on calibrated synthetic enterprise data | Fourteen seeded scenarios and 7,000 robustness runs. See below. |
 | Aggregate handoff from Asterward Relay | Validated on approved synthetic fixtures | [Aggregate handoff](docs/AGGREGATE_HANDOFF.md). |
-| Vendor neutral intake: producer registry, usage metrics report adapter and usage dashboard export adapter | Validated on synthetic exports shaped like the published formats. Not yet run on a real export. | [Intake adapters](docs/INTAKE_ADAPTERS.md). |
+| Vendor neutral intake: producer registry, usage metrics report adapter and usage dashboard export adapter | Validated on synthetic exports shaped like the published formats. Not yet run on a real export. `inspect-export` reports the structure of a real export without its values, so the shape can be checked first. | [Intake adapters](docs/INTAKE_ADAPTERS.md). |
 | Production data | Next stage | Production pilots with design partners. |
 | Pricing and packaging | Next stage | Set with design partners. |
 
@@ -166,10 +166,11 @@ this repository. Nothing here is a measured result from an organisation.
 
 ## Synthetic enterprise validation
 
-`tools/synthetic_enterprise.py` builds eleven scenarios from one fixed seed.
-Each scenario has six adopter cohorts of 14 to 38 people, eight baseline weeks
-and eight review weeks. Two scenarios add three comparison cohorts with no
-rollout. Three carry an aggregate quality input. The real command line
+`tools/synthetic_enterprise.py` builds fourteen scenarios from one fixed seed.
+Each scenario has eight baseline weeks and eight review weeks. Eleven have six
+adopter cohorts of 14 to 38 people. Three have only three adopter cohorts. Two
+scenarios add three comparison cohorts with no rollout. Three carry an
+aggregate quality input. The real command line
 pipeline analyses every scenario.
 
 ### Scenario results
@@ -189,6 +190,9 @@ Source: `data/scenarios/results.json`.
 | `quality_held_with_comparison` | The `value_shown` adopter rows. Rework rate 8.83% then 7.83%. Comparison cohorts change by -0.33%. | High | -9.11% | 0.9792 |
 | `quality_worsened` | The `value_shown` adopter rows. Rework rate 9.73% then 15.2%, beyond the 3 point tolerance. | Low. Quality worsened. | -9.11% | 0.9792 |
 | `comparison_shares_improvement` | The `value_shown` adopter rows. Rework rate holds. Comparison cohorts change by -12.87% with no rise in usage. | Moderate. High withheld. | -9.11% | 0.9792 |
+| `few_adopter_cohorts` | Only three cohorts adopt. Usage rises. Cycle time falls after a flat baseline. | Moderate | -9.71% | 1.0 |
+| `few_cohorts_prior_trend` | Only three cohorts adopt. Cycle time was already falling and keeps the same pace. | Low. Baseline trend not exceeded. | -11.17% | 1.0 |
+| `few_cohorts_no_effect` | Only three cohorts adopt. Usage rises. Cycle time does not move. | Low | -1.05% | 0.5417 |
 
 Every evidence pack produced above passes `verify`.
 
@@ -199,55 +203,73 @@ independent seeds. Source: `data/scenarios/robustness.json`.
 
 | Scenario | Expected outcome | Runs matching | Other outcomes |
 |---|---|---|---|
-| `value_shown` | Moderate | 494 of 500 (98.8%) | Low in 6 |
+| `value_shown` | Moderate | 498 of 500 (99.6%) | Low in 2 |
 | `no_effect` | Low | 500 of 500 | None |
-| `pre_existing_trend` | Low | 489 of 500 (97.8%) | Moderate in 11 |
-| `step_then_flat` | Moderate | 485 of 500 (97.0%) | Low in 15 |
+| `pre_existing_trend` | Low | 481 of 500 (96.2%) | Moderate in 19 |
+| `step_then_flat` | Moderate | 484 of 500 (96.8%) | Low in 16 |
 | `fading_step` | Low | 500 of 500 | None |
-| `mixed_cohort_levels` | Moderate | 453 of 500 (90.6%) | Low in 47 |
+| `mixed_cohort_levels` | Moderate | 500 of 500 | None |
 | `sparse_evidence` | Insufficient | 500 of 500 | None |
 | `undersized_cohort` | Refused | 500 of 500 | None |
-| `quality_held_with_comparison` | High | 494 of 500 (98.8%) | Low in 6 |
+| `quality_held_with_comparison` | High | 498 of 500 (99.6%) | Low in 2 |
 | `quality_worsened` | Low | 500 of 500 | None |
-| `comparison_shares_improvement` | Moderate | 493 of 500 (98.6%) | Low in 7. High in none. |
+| `comparison_shares_improvement` | Moderate | 497 of 500 (99.4%) | Low in 3. High in none. |
+| `few_adopter_cohorts` | Moderate | 469 of 500 (93.8%) | Low in 31 |
+| `few_cohorts_prior_trend` | Low | 494 of 500 (98.8%) | Moderate in 6 |
+| `few_cohorts_no_effect` | Low | 497 of 500 (99.4%) | Moderate in 3 |
 
 ### Findings
 
 1. The privacy floor and the sufficiency gate held in every run. No undersized
    cohort produced an evidence pack. No sparse dataset produced a comparison.
-2. A null effect was never graded above Low.
-3. A built in 13% effect at full adoption was graded Moderate in 98.8% of runs.
-   Weekly noise pushed the other 1.2% to Low.
-4. A continuing prior trend with no added effect was graded Low in 97.8% of
-   runs. It reached Moderate in 2.2%, within the 2.5% rate the tolerance is
-   designed for.
+2. A null effect with six adopter cohorts was never graded above Low. With
+   three cohorts it was graded Low in 497 of 500 runs. In the other 3, chance
+   alone produced a favourable looking result and the grade was Moderate.
+3. A built in 13% effect at full adoption was graded Moderate in 99.6% of runs
+   with six adopter cohorts. Weekly noise pushed the other 0.4% to Low.
+4. A continuing prior trend with no added effect reached Moderate in 19 of
+   500 runs with six cohorts (3.8%) and in 6 of 500 with three cohorts
+   (1.2%). Together that is 25 of 1,000 runs, the 2.5% rate the tolerance is
+   designed for. The six cohort count alone is above that rate and inside
+   what 500 runs can produce by chance.
 5. **Limitation resolved in 0.3.0.** Release 0.2.0 compared every review
    observation with one pooled baseline median. With cohorts starting between
    30 and 70 hours, every cohort improved and the result still graded Low in
    500 of 500 runs. Field registry `2.3.0` compares each cohort with its own
-   baseline median. `mixed_cohort_levels` now grades Moderate in 453 of 500
-   runs. The other 47 grade Low for a different reason: the wider spread
-   makes period medians noisier, so a chance downward baseline slope is not
-   always exceeded by more than the tolerance. See
+   baseline median. `mixed_cohort_levels` then graded Moderate in 453 of 500
+   runs. The other 47 graded Low for the reason finding 10 fixes, and the
+   scenario now grades Moderate in every run. See
    [directional consistency](#directional-consistency).
 6. **Limitation resolved in 0.3.0.** A clear step down followed by a level
    review window graded Low in 257 of 500 runs under release 0.2.0, because
    any review slope at or above zero counted as unfavourable. Field registry
    `2.3.0` accepts a flat review slope when review results sit below the
    projected baseline trend and are not climbing back. `step_then_flat` now
-   grades Moderate in 485 of 500 runs. `fading_step`, where the gain is lost
+   grades Moderate in 484 of 500 runs. `fading_step`, where the gain is lost
    by the end of review, still grades Low in every run. See
    [review trend rule](#review-trend-rule).
 7. With a quality input that held and comparison cohorts that did not move,
    the same adopter rows that grade Moderate in `value_shown` graded High in
-   494 of 500 runs. The other 6 are the runs where `value_shown` itself
+   498 of 500 runs. The other 2 are the runs where `value_shown` itself
    grades Low.
 8. A quality exception rate that rose from about 8% to about 15% graded Low
    in every run, although cycle time fell by the same amount.
 9. When comparison cohorts improved as much as adopters with no rise in
-   usage, no run reached High. 493 of 500 stayed Moderate. In 1 further run
+   usage, no run reached High. 497 of 500 stayed Moderate. In 1 further run
    the sampled quality rate rose past the tolerance by chance and the grade
    fell to Low.
+10. **Limitation resolved in 0.5.0.** With only three adopter cohorts, a real
+    13% effect graded Low in 110 of 500 runs under release 0.4.0. The trend
+    fields used the raw median across cohorts for each week. With few
+    cohorts that median carries the cohorts' different starting levels as
+    noise, so a flat baseline often looked like a falling one that the
+    review then had to beat. Field registry `2.5.0` reads each cohort
+    relative to its own baseline before taking the weekly median.
+    `few_adopter_cohorts` now grades Moderate in 469 of 500 runs. The guard
+    against a real prior trend did not weaken: `few_cohorts_prior_trend`
+    reached Moderate in 12 of 500 runs before the change and in 6 after.
+    `few_cohorts_no_effect` reached Moderate in 4 before and in 3 after.
+    See [trend basis](#trend-basis).
 
 ### Baseline trend projection
 
@@ -275,7 +297,7 @@ slightly positive in about half of all samples.
 
 | Field in `analysis.association` | Meaning |
 |---|---|
-| `review_cycle_time_slope_hours_per_period` | Least squares slope of the review period medians. |
+| `review_cycle_time_slope_hours_per_period` | Least squares slope of the review period values. See [trend basis](#trend-basis). |
 | `review_cycle_time_slope_tolerance_hours_per_period` | One sided 97.5% Student t quantile times the standard error of that slope. Null with fewer than three review periods. |
 | `review_cycle_time_trend_rising` | True only when the slope is above the tolerance. With no tolerance, any positive slope counts as rising. |
 
@@ -298,8 +320,32 @@ observation equal to its cohort baseline is not favourable. A review
 observation whose cohort has no baseline observation cannot be shown to be
 favourable and counts as not favourable.
 
-The overall cycle time change and the period medians used for the trend
-fields still pool cohorts.
+The overall cycle time change still pools cohorts. The trend fields do not.
+
+### Trend basis
+
+The slope, projection and tolerance fields in `analysis.association` fit a
+line through one value per period. That value is built in three steps:
+
+1. Each cohort observation is divided by that cohort's mean baseline cycle
+   time. Every cohort is then centred on 1, whatever level it started from.
+2. The period value is the median of those ratios across cohorts. One unusual
+   cohort week cannot move a median.
+3. The value is multiplied by the pooled baseline median, so the fields stay
+   in hours.
+
+A cohort with no baseline observation has no level of its own and is left
+out of the trend fields. It still counts in every other figure.
+
+When all cohorts start from the same level, this gives the same values as a
+raw median. It matters when cohorts differ or are few.
+
+Two alternatives were tried and rejected. A mean across cohorts detected more
+real effects, but one unusual week in one of three cohorts could then hide a
+real prior trend. Dividing by each cohort's baseline median, not its mean,
+let a continuing prior trend through more often than the tolerance is
+designed for. Those trials were development runs and are not committed, so
+no figure from them is quoted here.
 
 ### Quality evidence
 
@@ -367,6 +413,7 @@ data is reproduced. Source: `data/scenarios/manifest.json`.
 | Quality exception rate | 8% of assessed items. `quality_worsened` rises to 15% in review. Declared tolerance is 3 points. Each item is drawn independently. | Design assumption. No external source. |
 | Comparison cohorts | Three further cohorts of 29, 24 and 19 people stay at about 25% active through review. In `comparison_shares_improvement` their cycle time falls by the same 13%. | Design assumption. No external source. |
 | Shared adopter evidence | The three quality scenarios reuse the adopter rows of `value_shown`, so only the quality input and the comparison cohorts differ. | Design assumption. No external source. |
+| Few adopter cohorts | The first three cohorts only, with 38, 31 and 26 people. Used by `few_adopter_cohorts`, `few_cohorts_prior_trend` and `few_cohorts_no_effect`. | Design assumption. No external source. |
 | Weekly noise | 3% standard deviation on cohort median cycle time | Design assumption. No external source. |
 | Cohort sizes and volumes | 14 to 38 people, about 1.3 completed items per person per week | Design assumption. No external source. |
 
@@ -377,7 +424,9 @@ measure cycle time in these scenarios.
 
 * The pipeline applies its privacy, sufficiency and grading rules as designed
   under noise and missing data.
-* The pipeline reports a null effect as Low and thin evidence as Insufficient.
+* The pipeline reports a null effect as Low in every run with six adopter
+  cohorts and in 99.4% of runs with three. It reports thin evidence as
+  Insufficient.
 * High is reached only with quality evidence that held. Worsened quality
   grades Low. A comparison that shares the improvement withholds High.
 * Results reproduce exactly from the seed.
@@ -404,8 +453,8 @@ Run on 10 December 2026 with Python 3.14 on macOS:
 
 | Result | Count |
 |---|---|
-| Tests run | 221 |
-| Passed | 221 |
+| Tests run | 272 |
+| Passed | 272 |
 | Failed | 0 |
 
 ## Repository contents
@@ -548,7 +597,7 @@ The authority metadata states this scope exactly as
 ### Finite field invariant matrix
 
 Contract `2.0` carries only the version and SHA-256 digest of immutable
-field-rule registry `2.4.0`. The registry contains 267 path rules, including
+field-rule registry `2.5.0`. The registry contains 267 path rules, including
 array element patterns and reviewer attestations. Its executable validator
 enforces required, optional, and explicit conditional presence; exact values;
 JSON types; cardinality and uniqueness; enums; inclusive or exclusive numeric

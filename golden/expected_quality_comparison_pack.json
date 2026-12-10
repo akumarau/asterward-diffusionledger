@@ -3,22 +3,22 @@
   "evidence": {
     "analysis": {
       "association": {
-        "baseline_cycle_time_slope_hours_per_period": -1.0,
+        "baseline_cycle_time_slope_hours_per_period": -1.001,
         "correlation_used_for_confidence": false,
         "directional_consistency": 1.0,
         "exploratory_review_window_correlation": -0.9717,
         "exploratory_threshold_met": true,
         "interpretation_code": "association.preexisting_favourable_trend",
         "pre_existing_favourable_cycle_time_trend": true,
-        "projected_review_cycle_time_hours": 43.0,
+        "projected_review_cycle_time_hours": 42.9959,
         "projection_tolerance_hours": 0.0,
         "review_beyond_baseline_trend": true,
-        "review_cycle_time_slope_hours_per_period": -2.85,
-        "review_cycle_time_slope_tolerance_hours_per_period": 1.0318,
+        "review_cycle_time_slope_hours_per_period": -2.8481,
+        "review_cycle_time_slope_tolerance_hours_per_period": 1.0229,
         "review_cycle_time_trend_rising": false,
-        "review_deviation_from_projection_hours": -6.625,
+        "review_deviation_from_projection_hours": -6.6038,
         "review_window_paired_observations": 8,
-        "slope_change_hours_per_period": -1.85
+        "slope_change_hours_per_period": -1.8471
       },
       "baseline": {
         "cycle_time": {
@@ -260,8 +260,8 @@
       "verification_status": "unverified"
     },
     "field_rule_registry": {
-      "digest": "bce7973cac23124597b17e6b65a250240940d2f422798aeacc62a319ce6a8d45",
-      "version": "2.4.0"
+      "digest": "569a18cb27573bde9df106a7cff0423ac6667f13c8a74fd6c024e9be47d7e12f",
+      "version": "2.5.0"
     },
     "financial_values": {
       "aud": {
@@ -909,7 +909,7 @@
       }
     }
   },
-  "pack_digest": "2b58e0a81f6f87ffccaa77636c2af0b707ff0a57d046138e14220326e1bad9a8",
+  "pack_digest": "ed2dee4576ead7d02f58e5dc57c74db51d8bb5feed5cb56e64b641f754e62fad",
   "run_id": "616c3c7b420ce51b",
   "schema_version": "2.0"
 }

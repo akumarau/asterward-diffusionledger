@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO_ROOT = ROOT / "data" / "scenarios"
-GENERATOR_VERSION = "1.2.0"
+GENERATOR_VERSION = "1.3.0"
 SEED = 20261210
 
 BASELINE_PERIODS = [f"2026-W{week}" for week in range(15, 23)]
@@ -150,6 +150,16 @@ CALIBRATION = [
         ),
     },
     {
+        "parameter": "few_adopter_cohorts",
+        "value": "the first three cohorts only, with 38, 31 and 26 people",
+        "basis": "design_assumption",
+        "source": (
+            "No external source. Used by few_adopter_cohorts, "
+            "few_cohorts_prior_trend and few_cohorts_no_effect, where each "
+            "period has three observations instead of six."
+        ),
+    },
+    {
         "parameter": "weekly_noise",
         "value": "3% standard deviation on cohort median cycle time",
         "basis": "design_assumption",
@@ -251,6 +261,36 @@ SCENARIOS = {
         "comparison_shares_effect": True,
     },
 }
+
+SCENARIOS.update({
+    "few_adopter_cohorts": {
+        "purpose": (
+            "Only three cohorts adopt. Usage rises and cycle time falls "
+            "after a flat baseline."
+        ),
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "adopter_cohort_count": 3,
+    },
+    "few_cohorts_prior_trend": {
+        "purpose": (
+            "Only three cohorts adopt. Cycle time was already falling "
+            "before rollout and keeps the same pace."
+        ),
+        "effect": 0.0,
+        "baseline_drift": -0.012,
+        "adopter_cohort_count": 3,
+    },
+    "few_cohorts_no_effect": {
+        "purpose": (
+            "Only three cohorts adopt. Usage rises and cycle time does not "
+            "move."
+        ),
+        "effect": 0.0,
+        "baseline_drift": 0.0,
+        "adopter_cohort_count": 3,
+    },
+})
 
 QUALITY_MEASURE = "rework_rate"
 QUALITY_TOLERANCE = 0.03
@@ -381,7 +421,8 @@ def _build(
     comparison_rng = _Rng(_scenario_seed(f"{name}:comparison{suffix}"))
     quality_rates = spec.get("quality")
     comparison = {cohort_id for cohort_id, _, _ in spec.get("comparison", ())}
-    cohorts = COHORTS + list(spec.get("comparison", ()))
+    adopters = COHORTS[: spec.get("adopter_cohort_count", len(COHORTS))]
+    cohorts = adopters + list(spec.get("comparison", ()))
     main_rng = rng
     quality_lines = ["period,cohort_id,cohort_size,assessed_items,exception_items"]
     periods = BASELINE_PERIODS + REVIEW_PERIODS

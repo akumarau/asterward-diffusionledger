@@ -43,7 +43,7 @@ from .jsonio import (
 )
 
 
-VERIFIER_VERSION = "0.4.0"
+VERIFIER_VERSION = "0.5.0"
 EXIT_PASS = 0
 EXIT_FAIL = 5
 

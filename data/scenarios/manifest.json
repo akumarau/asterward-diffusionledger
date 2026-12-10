@@ -56,6 +56,12 @@
     },
     {
       "basis": "design_assumption",
+      "parameter": "few_adopter_cohorts",
+      "source": "No external source. Used by few_adopter_cohorts, few_cohorts_prior_trend and few_cohorts_no_effect, where each period has three observations instead of six.",
+      "value": "the first three cohorts only, with 38, 31 and 26 people"
+    },
+    {
+      "basis": "design_assumption",
       "parameter": "weekly_noise",
       "source": "No external source.",
       "value": "3% standard deviation on cohort median cycle time"
@@ -68,7 +74,7 @@
     }
   ],
   "data_classification": "synthetic",
-  "generator_version": "1.2.0",
+  "generator_version": "1.3.0",
   "scenarios": {
     "comparison_shares_improvement": {
       "purpose": "Quality holds, but comparison cohorts improve as much as adopter cohorts without any rise in usage.",
@@ -85,6 +91,30 @@
         "cycle_time.csv": "8ab02c90ed37943583215e2bcaef6de1eda0a174b9b1e19fca3f4f95725fe8dc",
         "plan.json": "582df7344880b5f01931df1980f9c717924c25ca0657ab93e6622bf1c230f979",
         "usage.csv": "0cc6bed98269899110e2da0b6cb843889641b097ee2a8393f12c4cbba6aa9b30"
+      }
+    },
+    "few_adopter_cohorts": {
+      "purpose": "Only three cohorts adopt. Usage rises and cycle time falls after a flat baseline.",
+      "sha256": {
+        "cycle_time.csv": "7364c7b197906945cad9fdbec16bdaf538faf8958db59ecea024fc34ce2f9b18",
+        "plan.json": "17015a04619cdc57dca309abd788879ca61eab5b09aa8327c14d406616c16b5d",
+        "usage.csv": "e21be7b28a2277d3e881f3e6c8e3365434bc25f29f3c9811f13890c69f85ebc5"
+      }
+    },
+    "few_cohorts_no_effect": {
+      "purpose": "Only three cohorts adopt. Usage rises and cycle time does not move.",
+      "sha256": {
+        "cycle_time.csv": "1a6c69b2dd17075f713a5a51f1fd0a9063a9040d99dea15802ffdd59ff270b70",
+        "plan.json": "01ec8840a309e21f650748b90fdbca3b40107b7b8380b8ac9be1753ef10df660",
+        "usage.csv": "ceb708dc4984d44236078ea944b29a548fb44488c61f711dc6b17740205f3bc0"
+      }
+    },
+    "few_cohorts_prior_trend": {
+      "purpose": "Only three cohorts adopt. Cycle time was already falling before rollout and keeps the same pace.",
+      "sha256": {
+        "cycle_time.csv": "8487224d13597536924438096d0bdaf89deb224c1b3955d41e66169a27772ce2",
+        "plan.json": "374d358b267282134608d28be4cdcb01f4b4fbd0374e071ab44f2fd05aa81436",
+        "usage.csv": "5bcf678517bb0959d92b1e841ebb02731ccb7cacdf68eba4ebaf514b678032c9"
       }
     },
     "mixed_cohort_levels": {
