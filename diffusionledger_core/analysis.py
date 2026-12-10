@@ -129,6 +129,99 @@ def _linear_slope(values: Sequence[float]) -> float | None:
     return round(numerator / denominator, 4)
 
 
+# One sided 97.5% Student t quantiles for 1 to 30 residual degrees of freedom.
+# Small baselines carry wide uncertainty, so the tolerance widens with them.
+_T_QUANTILE_975 = (
+    12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+    2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+    2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
+)
+
+
+def _trend_tolerance_multiplier(degrees_of_freedom: int) -> float:
+    index = min(degrees_of_freedom, len(_T_QUANTILE_975)) - 1
+    return _T_QUANTILE_975[index]
+
+
+def _indexed_period_medians(
+    rows: Sequence[dict[str, Any]],
+    periods: Sequence[str],
+    offset: int = 0,
+) -> list[tuple[int, float]]:
+    """Period medians keyed by planned position, so gaps keep their place."""
+    points: list[tuple[int, float]] = []
+    for position, period in enumerate(periods):
+        period_values = [
+            row["median_cycle_time_hours"]
+            for row in rows
+            if row["period"] == period
+        ]
+        if period_values:
+            points.append(
+                (offset + position, float(statistics.median(period_values)))
+            )
+    return points
+
+
+def _baseline_trend_projection(
+    baseline_points: Sequence[tuple[int, float]],
+    review_points: Sequence[tuple[int, float]],
+) -> dict[str, Any]:
+    """Compare review medians with the baseline trend carried forward.
+
+    The baseline period medians are fitted with ordinary least squares and
+    projected onto the observed review positions. The tolerance is the one
+    sided 97.5% Student t quantile times the standard error of the mean
+    projected value, estimated from baseline scatter. At least three baseline
+    periods are required.
+    """
+    empty = {
+        "projected_review_cycle_time_hours": None,
+        "review_deviation_from_projection_hours": None,
+        "projection_tolerance_hours": None,
+        "review_beyond_baseline_trend": False,
+    }
+    count = len(baseline_points)
+    if count < 3 or not review_points:
+        return empty
+    x_mean = statistics.fmean(point[0] for point in baseline_points)
+    y_mean = statistics.fmean(point[1] for point in baseline_points)
+    spread = sum((point[0] - x_mean) ** 2 for point in baseline_points)
+    if spread == 0:
+        return empty
+    slope = (
+        sum(
+            (point[0] - x_mean) * (point[1] - y_mean)
+            for point in baseline_points
+        )
+        / spread
+    )
+    intercept = y_mean - slope * x_mean
+    residual_squares = sum(
+        (point[1] - (intercept + slope * point[0])) ** 2
+        for point in baseline_points
+    )
+    residual_deviation = math.sqrt(residual_squares / (count - 2))
+    review_x_mean = statistics.fmean(point[0] for point in review_points)
+    projected = intercept + slope * review_x_mean
+    observed = statistics.fmean(point[1] for point in review_points)
+    standard_error = residual_deviation * math.sqrt(
+        1.0 / len(review_points)
+        + 1.0 / count
+        + (review_x_mean - x_mean) ** 2 / spread
+    )
+    deviation = round(observed - projected, 4)
+    tolerance = round(
+        _trend_tolerance_multiplier(count - 2) * standard_error, 4
+    )
+    return {
+        "projected_review_cycle_time_hours": round(projected, 4),
+        "review_deviation_from_projection_hours": deviation,
+        "projection_tolerance_hours": tolerance,
+        "review_beyond_baseline_trend": deviation < -tolerance,
+    }
+
+
 def _percentage_change(
     baseline: float | None,
     review: float | None,
@@ -296,13 +389,12 @@ def _confidence_grade(
         association["pre_existing_favourable_cycle_time_trend"]
     )
     review_slope = association["review_cycle_time_slope_hours_per_period"]
-    slope_change = association["slope_change_hours_per_period"]
     review_trend_unfavourable = (
         review_slope is None or review_slope >= 0
     )
     trend_failed_to_accelerate = (
         pre_existing_trend
-        and (slope_change is None or slope_change >= 0)
+        and association["review_beyond_baseline_trend"] is not True
     )
     quality_available = bool(plan["quality_guardrail"].get("available"))
 
@@ -458,6 +550,15 @@ def analyse_evidence(
         else None
     )
 
+    projection = _baseline_trend_projection(
+        _indexed_period_medians(baseline_cycle, plan["baseline_periods"]),
+        _indexed_period_medians(
+            review_cycle,
+            plan["review_periods"],
+            len(plan["baseline_periods"]),
+        ),
+    )
+
     analysis = {
         "cohort_ids": cohort_ids,
         "baseline": {
@@ -511,6 +612,7 @@ def analyse_evidence(
             "baseline_cycle_time_slope_hours_per_period": baseline_slope,
             "review_cycle_time_slope_hours_per_period": review_slope,
             "slope_change_hours_per_period": slope_change,
+            **projection,
             "pre_existing_favourable_cycle_time_trend": (
                 baseline_slope is not None and baseline_slope < 0
             ),

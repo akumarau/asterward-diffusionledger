@@ -1,0 +1,80 @@
+{
+  "calibration": [
+    {
+      "basis": "published_range",
+      "parameter": "favourable_cycle_time_effect",
+      "source": "Brynjolfsson, Li and Raymond (2025), Generative AI at Work, Quarterly Journal of Economics 140(2): 15% more issues resolved per hour, converted as 1 - 1/1.15. Cui et al., Management Science, report 26% more completed tasks; the lower figure is used.",
+      "value": "13% lower median cycle time at full review adoption"
+    },
+    {
+      "basis": "published_range",
+      "parameter": "null_effect_scenario",
+      "source": "METR (2025) measured experienced developers 19% slower with AI tools. Zero sits inside the published range of -19% to +26%.",
+      "value": "0% expected change in median cycle time"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "adoption_curve",
+      "source": "No external source. A staged rollout at the first review week.",
+      "value": "about 25% active at baseline, rising from 55% to 70% in review"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "weekly_noise",
+      "source": "No external source.",
+      "value": "3% standard deviation on cohort median cycle time"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "cohort_sizes_and_volumes",
+      "source": "No external source.",
+      "value": "14 to 38 people, about 1.3 completed items per person per week"
+    }
+  ],
+  "data_classification": "synthetic",
+  "generator_version": "1.0.0",
+  "scenarios": {
+    "no_effect": {
+      "purpose": "Usage rises and cycle time does not move.",
+      "sha256": {
+        "cycle_time.csv": "9e1fb9914134ecc76f2e0eec5ae79bfc3b2e8d74c70211bd61af6ef000c256e5",
+        "plan.json": "dbe00f27f44306a5c3591f9406f7641c24cc99d3761b8f4e054ea6d442ee2aaf",
+        "usage.csv": "dd7f98094a9424c1b2e3b03294cac723ff9beb879fae777e376e2fec2897889f"
+      }
+    },
+    "pre_existing_trend": {
+      "purpose": "Cycle time was already falling before rollout and keeps the same pace.",
+      "sha256": {
+        "cycle_time.csv": "e4d7ec0a8cdf964730a29defaf7a7785a0feaa4a4857029e02975a0caf4f99c0",
+        "plan.json": "02d8b5a448fe97f8f3667d8e477680ed263cbeea5f92ce72604c2aa8e7aa2114",
+        "usage.csv": "6ebeaaed8b64633bf62004c6af6fd253a17e20b1e39aa0020ab5d8e1a3d30c2f"
+      }
+    },
+    "sparse_evidence": {
+      "purpose": "Review observations are missing and volumes are thin.",
+      "sha256": {
+        "cycle_time.csv": "1b94e40dd5cdb5dadddef9a68431570a38666e71785cd5d875e558cda90570b7",
+        "plan.json": "b6da61d361d8d54fb5c8bc1a1504d8031f8b0626f53eb32fcfc28fdc039700b6",
+        "usage.csv": "acd213ccab6d9a21beebee5429e008b2552afa24118da02ea3d11015cbc7bef2"
+      }
+    },
+    "undersized_cohort": {
+      "purpose": "One cohort holds nine people, below the privacy floor.",
+      "sha256": {
+        "cycle_time.csv": "be661e38ea0c5b6e0583f483255e60f90739da189c5ac145c8974ad185b9c096",
+        "plan.json": "0733af4cbbc85339b85c7e63954a9864625c64159c5802b920a4d23e9630566d",
+        "usage.csv": "e4ac640fa5cef92043854baa5eac0e83567747381070c90698b06b7d018eb2ad"
+      }
+    },
+    "value_shown": {
+      "purpose": "Usage rises and cycle time falls after a flat baseline.",
+      "sha256": {
+        "cycle_time.csv": "75687472975112ebb392bee8d263833e335b913f9623668a4d451e1f16d7b255",
+        "plan.json": "856f0f152535c08dfeaa187a2b93a291406a9e03adf0dfb1e605951994abb80f",
+        "usage.csv": "96cce8257dfc6746646c3568464453595820fed839a416a4588bc60c5bf60b14"
+      }
+    }
+  },
+  "schema_version": "synthetic_scenarios.v1",
+  "seed": 20261210
+}
