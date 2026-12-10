@@ -1,6 +1,6 @@
 # Asterward Diffusion Ledger implementation handover
 
-Implementation: 0.1.0. Python namespace: `diffusionledger_core`.
+Implementation: 0.2.0. Python namespace: `diffusionledger_core`.
 
 The former single implementation is separated into domain modules.
 `diffusionledger.py` remains a compatibility script/import facade.
