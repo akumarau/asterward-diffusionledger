@@ -12,6 +12,7 @@ can then verify it independently, with one file and no access to the team
 that produced it.
 
 Background article: [Your AI dashboard shows activity. Your CFO wants evidence.](https://www.linkedin.com/pulse/your-ai-dashboard-shows-activity-cfo-wants-evidence-anupam-kumar-ia0xe/)
+New articles arrive monthly in [The Evidence Ledger](https://www.linkedin.com/newsletters/7536721100077158400/), my LinkedIn newsletter.
 
 > **Status:** reference implementation, release 0.5.0. Tested thoroughly and
 > validated on calibrated synthetic enterprise data. Production pilots with
@@ -673,6 +674,13 @@ Run the deterministic evidence generation command locally using Python.
 ```powershell
 python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
 ```
+
+## Follow the work
+
+- **Read the article:** [Your AI dashboard shows activity. Your CFO wants evidence.](https://www.linkedin.com/pulse/your-ai-dashboard-shows-activity-cfo-wants-evidence-anupam-kumar-ia0xe/)
+- **Get the next one:** [The Evidence Ledger](https://www.linkedin.com/newsletters/7536721100077158400/), my monthly LinkedIn newsletter. Each edition links the code behind it.
+- **Useful?** Star this repo, or [follow me on GitHub](https://github.com/akumarau).
+- **Questions or corrections:** [open an issue](https://github.com/akumarau/asterward-diffusionledger/issues/new).
 
 ## Licence
 
