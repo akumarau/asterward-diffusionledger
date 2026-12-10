@@ -72,6 +72,24 @@ CYCLE_TIME_COLUMNS = (
 )
 
 
+QUALITY_COLUMNS = (
+    "period",
+    "cohort_id",
+    "cohort_size",
+    "assessed_items",
+    "exception_items",
+)
+
+
+QUALITY_MEASURES = ("rework_rate", "defect_rate")
+
+
+# A comparison supports a High grade only when the comparison cohorts' change
+# is under this share of the adopter cohorts' favourable change. Half is a
+# design assumption chosen so that week to week noise cannot satisfy it.
+COMPARISON_SHARE_LIMIT = 0.5
+
+
 PROHIBITED_COLUMN_NAMES = {
     "prompt",
     "prompt_text",
@@ -224,6 +242,9 @@ PLAN_FIELDS = {
 }
 
 
+OPTIONAL_PLAN_FIELDS = {"cohort_roles"}
+
+
 class EvidenceError(Exception):
     """Base exception for expected evidence processing failures."""
 
@@ -257,7 +278,7 @@ class NarratorError(EvidenceError):
 CONTRACT_VERSION = "2.0"
 
 
-TEMPLATE_REGISTRY_VERSION = "2.0"
+TEMPLATE_REGISTRY_VERSION = "2.1"
 
 
 SYSTEM_TEMPLATE_SOURCE = "system_template"
@@ -285,11 +306,14 @@ AUTHORITY_CONTRACT = {
     "coherent_source_rewrite_detection": False,
     "structural_text_sources": {
         "analysis.cohort_ids": "customer_provided_identifier",
+        "analysis.comparison.cohort_ids": "customer_provided_identifier",
         "input_manifest.*.role": "system_defined_input_role",
         "input_manifest.*.sha256": "exact_input_bytes_digest",
         "input_manifest.*.size_bytes": "exact_input_bytes_size",
         "input_manifest.*.rows": "source_row_count_bound_to_analysis_observations",
+        "structured_plan.cohort_roles": "customer_provided_identifier",
         "structured_plan.initiative_id": "customer_provided_identifier",
+        "structured_plan.quality_guardrail_measure": "customer_provided_validated_enum",
         "structured_plan.periods": "customer_provided_validated_code",
         "structured_plan.status_codes": "customer_provided_validated_enum",
     },
@@ -311,6 +335,12 @@ CONFIDENCE_TEXT_TO_ID = {
     "A documented moderate confounder still requires reviewer judgement.": "confidence.moderate_confounder",
     "Declared quality evidence remains unvalidated by this prototype.": "confidence.quality_unvalidated",
     "No quality guardrail was supplied, capping confidence at moderate.": "confidence.quality_missing",
+    "Quality evidence stayed within the declared tolerance.": "confidence.quality_held",
+    "Quality evidence worsened beyond the declared tolerance.": "confidence.quality_worsened",
+    "Quality evidence missed coverage or item thresholds.": "confidence.quality_insufficient",
+    "Adopter cohorts improved more than twice as much as comparison cohorts.": "confidence.comparison_favourable",
+    "Adopter cohorts did not improve more than twice as much as comparison cohorts.": "confidence.comparison_not_favourable",
+    "Comparison cohort evidence missed item thresholds.": "confidence.comparison_insufficient",
 }
 
 
@@ -331,6 +361,8 @@ ACTION_TEXT_TO_ID = {
     "Do not expand; investigate workflow conditions and confounders first.": "action.investigate_before_expansion",
     "Continue the trial, but validate quality evidence before expansion.": "action.validate_quality",
     "Continue the trial, but require aggregate quality evidence before expansion.": "action.require_quality",
+    "Continue the trial and resolve the open review points before expansion.": "action.resolve_review_points",
+    "Proceed to an expansion review with finance attestation.": "action.expansion_review",
 }
 
 

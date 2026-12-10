@@ -17,6 +17,7 @@ from .contracts import (
     ASSOCIATION_TEXT_TO_ID,
     CEILING_ID_TO_TEXT,
     CEILING_TEXT_TO_ID,
+    COMPARISON_SHARE_LIMIT,
     CONFIDENCE_ID_TO_TEXT,
     CONFIDENCE_TEXT_TO_ID,
     DataValidationError,
@@ -222,6 +223,51 @@ def _baseline_trend_projection(
     }
 
 
+def _review_slope_tolerance(values: Sequence[float]) -> float | None:
+    """Noise tolerance for the review slope, in hours per period.
+
+    The tolerance is the one sided 97.5% Student t quantile times the
+    standard error of the ordinary least squares slope fitted to the review
+    period medians. It uses the same sequential positions as
+    ``_linear_slope``. At least three review periods are required.
+    """
+    count = len(values)
+    if count < 3:
+        return None
+    x_values = list(range(count))
+    x_mean = statistics.fmean(x_values)
+    y_mean = statistics.fmean(values)
+    spread = sum((x_value - x_mean) ** 2 for x_value in x_values)
+    slope = (
+        sum(
+            (x_value - x_mean) * (y_value - y_mean)
+            for x_value, y_value in zip(x_values, values)
+        )
+        / spread
+    )
+    intercept = y_mean - slope * x_mean
+    residual_squares = sum(
+        (y_value - (intercept + slope * x_value)) ** 2
+        for x_value, y_value in zip(x_values, values)
+    )
+    standard_error = math.sqrt(residual_squares / (count - 2) / spread)
+    return round(_trend_tolerance_multiplier(count - 2) * standard_error, 4)
+
+
+def _review_trend_rising(
+    review_slope: float | None,
+    slope_tolerance: float | None,
+) -> bool:
+    """True when the review slope rises by more than its noise tolerance.
+
+    With fewer than three review periods no tolerance exists, so any
+    positive slope counts as rising.
+    """
+    if review_slope is None:
+        return False
+    return review_slope > (slope_tolerance or 0.0)
+
+
 def _percentage_change(
     baseline: float | None,
     review: float | None,
@@ -282,15 +328,178 @@ def _paired_observations(
 
 def _directional_consistency(
     review_rows: Sequence[dict[str, Any]],
-    baseline_cycle_time: float | None,
+    baseline_rows: Sequence[dict[str, Any]],
 ) -> float | None:
-    if baseline_cycle_time is None or not review_rows:
+    """Share of review observations below their own cohort's baseline median.
+
+    Each cohort is compared with the median of its own baseline observations,
+    so cohorts that start from different levels do not distort the result. A
+    review observation whose cohort has no baseline observation cannot be
+    shown to be favourable and counts as not favourable.
+    """
+    if not baseline_rows or not review_rows:
         return None
+    baseline_values: dict[str, list[float]] = {}
+    for row in baseline_rows:
+        baseline_values.setdefault(row["cohort_id"], []).append(
+            row["median_cycle_time_hours"]
+        )
+    cohort_baselines = {
+        cohort_id: statistics.median(values)
+        for cohort_id, values in baseline_values.items()
+    }
     favourable = sum(
-        row["median_cycle_time_hours"] < baseline_cycle_time
+        row["cohort_id"] in cohort_baselines
+        and row["median_cycle_time_hours"] < cohort_baselines[row["cohort_id"]]
         for row in review_rows
     )
     return round(favourable / len(review_rows), 4)
+
+
+def _quality_block(
+    quality_rows: Sequence[dict[str, Any]] | None,
+    plan: dict[str, Any],
+    cohort_ids: Sequence[str],
+) -> dict[str, Any] | None:
+    """Summarise the aggregate quality input for the analysed cohorts.
+
+    The exception rate is pooled: exception items over assessed items in each
+    window. Quality held when the rate rose by no more than the declared
+    tolerance. It is a guardrail on the outcome, never a benefit.
+    """
+    guardrail = plan["quality_guardrail"]
+    measure = guardrail.get("measure")
+    if not quality_rows:
+        if measure is not None:
+            raise DataValidationError(
+                "the plan declares a measured quality guardrail but no "
+                "quality aggregates were supplied."
+            )
+        return None
+    if measure is None:
+        raise DataValidationError(
+            "quality aggregates were supplied but the plan declares no "
+            "quality measure."
+        )
+    planned_periods = set(plan["baseline_periods"] + plan["review_periods"])
+    for row in quality_rows:
+        if row["period"] not in planned_periods:
+            raise DataValidationError(
+                "quality aggregates contain a period outside the plan."
+            )
+        if row["cohort_id"] not in cohort_ids:
+            raise DataValidationError(
+                "quality aggregates are accepted only for the cohorts under "
+                "review, not for comparison or undeclared cohorts."
+            )
+    thresholds = plan["thresholds"]
+    block: dict[str, Any] = {}
+    rates: dict[str, float | None] = {}
+    sufficient = True
+    for window in ("baseline", "review"):
+        periods = plan[f"{window}_periods"]
+        rows = [row for row in quality_rows if row["period"] in periods]
+        assessed = sum(row["assessed_items"] for row in rows)
+        exceptions = sum(row["exception_items"] for row in rows)
+        expected = len(periods) * len(cohort_ids)
+        if (
+            expected == 0
+            or len(rows) / expected
+            < thresholds["minimum_period_coverage_ratio"]
+            or assessed < thresholds["minimum_completed_items_per_window"]
+        ):
+            sufficient = False
+        rates[window] = round(exceptions / assessed, 4) if assessed else None
+        block[f"{window}_observations"] = len(rows)
+        block[f"{window}_assessed_items"] = assessed
+        block[f"{window}_exception_items"] = exceptions
+        block[f"{window}_exception_rate"] = rates[window]
+    comparable = rates["baseline"] is not None and rates["review"] is not None
+    block["exception_rate_change_percentage_points"] = (
+        round((rates["review"] - rates["baseline"]) * 100.0, 2)
+        if comparable
+        else None
+    )
+    block["sufficient"] = sufficient and comparable
+    block["within_tolerance"] = (
+        round(rates["review"] - rates["baseline"], 4)
+        <= guardrail["maximum_exception_rate_increase"]
+        if block["sufficient"]
+        else None
+    )
+    return block
+
+
+def _exceeds_twice_comparison(adopter_change: float, comparison_change: float) -> bool:
+    """True when adopters improved and the comparison moved under half as far."""
+    return (
+        adopter_change < 0
+        and comparison_change > adopter_change * COMPARISON_SHARE_LIMIT
+    )
+
+
+def _comparison_block(
+    usage_rows: Sequence[dict[str, Any]],
+    cycle_rows: Sequence[dict[str, Any]],
+    plan: dict[str, Any],
+    comparison_ids: Sequence[str],
+    adopter_cycle_change: float | None,
+) -> dict[str, Any]:
+    """Describe the comparison cohorts beside the adopter result.
+
+    This is a side by side description over the same periods. It is not a
+    control group estimate and supports no causal statement.
+    """
+    baseline_periods = set(plan["baseline_periods"])
+    review_periods = set(plan["review_periods"])
+    baseline = _cycle_metrics(_planned_rows(cycle_rows, baseline_periods))
+    review = _cycle_metrics(_planned_rows(cycle_rows, review_periods))
+    review_usage = _usage_metrics(_planned_rows(usage_rows, review_periods))
+    minimum_items = plan["thresholds"]["minimum_completed_items_per_window"]
+    change = _percentage_change(
+        baseline["median_cohort_period_cycle_time_hours"] if baseline else None,
+        review["median_cohort_period_cycle_time_hours"] if review else None,
+    )
+    sufficient = (
+        baseline is not None
+        and review is not None
+        and change is not None
+        and baseline["completed_items"] >= minimum_items
+        and review["completed_items"] >= minimum_items
+    )
+    difference = (
+        round(adopter_cycle_change - change, 2)
+        if sufficient and adopter_cycle_change is not None
+        else None
+    )
+    return {
+        "cohort_ids": list(comparison_ids),
+        "usage_observations": len(
+            _planned_rows(usage_rows, baseline_periods | review_periods)
+        ),
+        "cycle_time_observations": len(
+            _planned_rows(cycle_rows, baseline_periods | review_periods)
+        ),
+        "baseline_completed_items": baseline["completed_items"] if baseline else 0,
+        "review_completed_items": review["completed_items"] if review else 0,
+        "baseline_median_cycle_time_hours": (
+            baseline["median_cohort_period_cycle_time_hours"] if baseline else None
+        ),
+        "review_median_cycle_time_hours": (
+            review["median_cohort_period_cycle_time_hours"] if review else None
+        ),
+        "cycle_time_percent": change,
+        "review_active_user_rate": (
+            review_usage["active_user_rate"] if review_usage else None
+        ),
+        "difference_in_change_percentage_points": difference,
+        "sufficient": sufficient,
+        "adopter_improvement_exceeds_twice_comparison": (
+            _exceeds_twice_comparison(adopter_cycle_change, change)
+            if difference is not None
+            else None
+        ),
+    }
 
 
 def _insufficient_confidence(
@@ -389,8 +598,14 @@ def _confidence_grade(
         association["pre_existing_favourable_cycle_time_trend"]
     )
     review_slope = association["review_cycle_time_slope_hours_per_period"]
-    review_trend_unfavourable = (
-        review_slope is None or review_slope >= 0
+    # A flat review slope is not a fault when review results sit below the
+    # projected baseline trend and are not climbing back by more than noise.
+    sustained_level_shift = (
+        association["review_beyond_baseline_trend"] is True
+        and association["review_cycle_time_trend_rising"] is not True
+    )
+    review_trend_unfavourable = review_slope is None or (
+        review_slope >= 0 and not sustained_level_shift
     )
     trend_failed_to_accelerate = (
         pre_existing_trend
@@ -430,7 +645,25 @@ def _confidence_grade(
         reasons.append(
             "A documented moderate confounder still requires reviewer judgement."
         )
-    if quality_available:
+    quality = analysis.get("quality")
+    quality_held = False
+    if quality is not None:
+        if not quality["sufficient"]:
+            reasons.append(
+                "Quality evidence missed coverage or item thresholds."
+            )
+        elif quality["within_tolerance"]:
+            quality_held = True
+            reasons.append(
+                "Quality evidence stayed within the declared tolerance."
+            )
+        else:
+            # A faster cycle bought with more rework is not a favourable result.
+            grade = "Low"
+            reasons.append(
+                "Quality evidence worsened beyond the declared tolerance."
+            )
+    elif quality_available:
         reasons.append(
             "Declared quality evidence remains unvalidated by this prototype."
         )
@@ -439,9 +672,45 @@ def _confidence_grade(
             "No quality guardrail was supplied, capping confidence at moderate."
         )
 
+    comparison = analysis.get("comparison")
+    comparison_supports = True
+    if comparison is not None:
+        comparison_supports = comparison["adopter_improvement_exceeds_twice_comparison"] is True
+        if comparison["adopter_improvement_exceeds_twice_comparison"] is None:
+            reasons.append(
+                "Comparison cohort evidence missed item thresholds."
+            )
+        elif comparison_supports:
+            reasons.append(
+                "Adopter cohorts improved more than twice as much as comparison cohorts."
+            )
+        else:
+            reasons.append(
+                "Adopter cohorts did not improve more than twice as much as comparison cohorts."
+            )
+
+    # High needs measured quality that held and no open review point. A
+    # declared comparison can withhold High. It never raises a grade and
+    # never lowers one.
+    if (
+        grade == "Moderate"
+        and quality_held
+        and not unresolved_moderate
+        and comparison_supports
+    ):
+        grade = "High"
+
     if grade == "Low":
         recommended_action = (
             "Do not expand; investigate workflow conditions and confounders first."
+        )
+    elif grade == "High":
+        recommended_action = (
+            "Proceed to an expansion review with finance attestation."
+        )
+    elif quality_held:
+        recommended_action = (
+            "Continue the trial and resolve the open review points before expansion."
         )
     elif quality_available:
         recommended_action = (
@@ -464,8 +733,40 @@ def analyse_evidence(
     usage_rows: Sequence[dict[str, Any]],
     cycle_rows: Sequence[dict[str, Any]],
     plan: dict[str, Any],
+    quality_rows: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     planned_periods = set(plan["baseline_periods"] + plan["review_periods"])
+    roles = plan.get("cohort_roles")
+    comparison_ids: list[str] = []
+    comparison_usage: list[dict[str, Any]] = []
+    comparison_cycle: list[dict[str, Any]] = []
+    if roles is not None:
+        # The headline analysis covers the declared adopter cohorts only.
+        # Comparison cohorts are described beside it, never pooled into it.
+        adopters = set(roles["adopter"])
+        comparison_ids = sorted(roles["comparison"])
+        undeclared = sorted(
+            {
+                row["cohort_id"]
+                for row in _planned_rows(usage_rows, planned_periods)
+                + _planned_rows(cycle_rows, planned_periods)
+            }
+            - adopters
+            - set(comparison_ids)
+        )
+        if undeclared:
+            raise DataValidationError(
+                f"cohort {undeclared[0]} is not declared as an adopter or "
+                "comparison cohort."
+            )
+        comparison_usage = [
+            row for row in usage_rows if row["cohort_id"] in comparison_ids
+        ]
+        comparison_cycle = [
+            row for row in cycle_rows if row["cohort_id"] in comparison_ids
+        ]
+        usage_rows = [row for row in usage_rows if row["cohort_id"] in adopters]
+        cycle_rows = [row for row in cycle_rows if row["cohort_id"] in adopters]
     planned_usage = _planned_rows(usage_rows, planned_periods)
     planned_cycle = _planned_rows(cycle_rows, planned_periods)
     cohort_ids = sorted(
@@ -478,6 +779,16 @@ def analyse_evidence(
         raise DataValidationError(
             "no cohorts match the configured baseline and review periods."
         )
+    sizes = {
+        (row["period"], row["cohort_id"]): row["cohort_size"]
+        for row in planned_usage + planned_cycle
+    }
+    for row in quality_rows or ():
+        key = (row["period"], row["cohort_id"])
+        if key in sizes and sizes[key] != row["cohort_size"]:
+            raise DataValidationError(
+                f"cohort size mismatch exists for {key[0]}/{key[1]}."
+            )
 
     for key in _row_keys(planned_usage) & _row_keys(planned_cycle):
         usage = next(
@@ -528,12 +839,7 @@ def analyse_evidence(
         review_periods,
     )
     correlation = _pearson_correlation(pairs)
-    consistency = _directional_consistency(
-        review_cycle,
-        baseline_cycle_metrics["median_cohort_period_cycle_time_hours"]
-        if baseline_cycle_metrics
-        else None,
-    )
+    consistency = _directional_consistency(review_cycle, baseline_cycle)
     baseline_cycle_values = _period_cycle_medians(
         baseline_cycle,
         plan["baseline_periods"],
@@ -544,6 +850,7 @@ def analyse_evidence(
     )
     baseline_slope = _linear_slope(baseline_cycle_values)
     review_slope = _linear_slope(review_cycle_values)
+    review_slope_tolerance = _review_slope_tolerance(review_cycle_values)
     slope_change = (
         round(review_slope - baseline_slope, 4)
         if baseline_slope is not None and review_slope is not None
@@ -612,6 +919,13 @@ def analyse_evidence(
             "baseline_cycle_time_slope_hours_per_period": baseline_slope,
             "review_cycle_time_slope_hours_per_period": review_slope,
             "slope_change_hours_per_period": slope_change,
+            "review_cycle_time_slope_tolerance_hours_per_period": (
+                review_slope_tolerance
+            ),
+            "review_cycle_time_trend_rising": _review_trend_rising(
+                review_slope,
+                review_slope_tolerance,
+            ),
             **projection,
             "pre_existing_favourable_cycle_time_trend": (
                 baseline_slope is not None and baseline_slope < 0
@@ -623,6 +937,18 @@ def analyse_evidence(
             ),
         },
     }
+    analysis["quality"] = _quality_block(quality_rows, plan, cohort_ids)
+    analysis["comparison"] = (
+        _comparison_block(
+            comparison_usage,
+            comparison_cycle,
+            plan,
+            comparison_ids,
+            cycle_change,
+        )
+        if roles is not None
+        else None
+    )
     analysis["confidence"] = _confidence_grade(analysis, plan)
     return analysis
 
@@ -681,6 +1007,24 @@ def _reportable_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
         )
         for key in reportable["association"]
     }
+    if reportable.get("quality") is not None:
+        for field in (
+            "baseline_exception_rate",
+            "review_exception_rate",
+            "exception_rate_change_percentage_points",
+            "within_tolerance",
+        ):
+            reportable["quality"][field] = None
+    if reportable.get("comparison") is not None:
+        for field in (
+            "baseline_median_cycle_time_hours",
+            "review_median_cycle_time_hours",
+            "cycle_time_percent",
+            "review_active_user_rate",
+            "difference_in_change_percentage_points",
+            "adopter_improvement_exceeds_twice_comparison",
+        ):
+            reportable["comparison"][field] = None
     reportable["comparative_metrics_suppressed"] = True
     return reportable
 

@@ -30,7 +30,7 @@ from .jsonio import (
 )
 
 
-FIELD_RULE_REGISTRY_VERSION = "2.2.0"
+FIELD_RULE_REGISTRY_VERSION = "2.4.0"
 
 
 _OBJECT_FIELD_PATTERNS = """
@@ -39,7 +39,9 @@ evidence.authority_contract.structural_text_sources
 evidence.field_rule_registry evidence.input_manifest
 evidence.input_manifest.* evidence.observation_roots
 evidence.observation_roots.usage[] evidence.observation_roots.cycle_time[]
-evidence.structured_plan
+evidence.observation_roots.quality[]
+evidence.structured_plan evidence.structured_plan.cohort_roles
+evidence.analysis.quality evidence.analysis.comparison
 evidence.structured_plan.measure evidence.structured_plan.thresholds
 evidence.structured_plan.interventions[]
 evidence.structured_plan.known_confounders[]
@@ -62,6 +64,10 @@ evidence.narrative evidence.review_policy attestations[]
 _ARRAY_FIELD_PATTERNS = """
 attestations evidence.structured_plan.baseline_periods
 evidence.observation_roots.usage evidence.observation_roots.cycle_time
+evidence.observation_roots.quality
+evidence.structured_plan.cohort_roles.adopter
+evidence.structured_plan.cohort_roles.comparison
+evidence.analysis.comparison.cohort_ids
 evidence.structured_plan.review_periods evidence.structured_plan.interventions
 evidence.structured_plan.known_confounders evidence.customer_context.records
 evidence.analysis.cohort_ids evidence.analysis.confidence.reason_codes
@@ -87,6 +93,9 @@ evidence.authority_contract.internal_consistency_scope
 evidence.authority_contract.external_authenticity_scope
 evidence.authority_contract.coherent_source_rewrite_detection
 evidence.authority_contract.structural_text_sources.analysis.cohort_ids
+evidence.authority_contract.structural_text_sources.analysis.comparison.cohort_ids
+evidence.authority_contract.structural_text_sources.structured_plan.cohort_roles
+evidence.authority_contract.structural_text_sources.structured_plan.quality_guardrail_measure
 evidence.authority_contract.structural_text_sources.input_manifest.*.role
 evidence.authority_contract.structural_text_sources.input_manifest.*.sha256
 evidence.authority_contract.structural_text_sources.input_manifest.*.size_bytes
@@ -107,6 +116,11 @@ evidence.observation_roots.cycle_time[].cohort_id
 evidence.observation_roots.cycle_time[].cohort_size
 evidence.observation_roots.cycle_time[].median_cycle_time_hours
 evidence.observation_roots.cycle_time[].completed_items
+evidence.observation_roots.quality[].period
+evidence.observation_roots.quality[].cohort_id
+evidence.observation_roots.quality[].cohort_size
+evidence.observation_roots.quality[].assessed_items
+evidence.observation_roots.quality[].exception_items
 evidence.structured_plan.initiative_id
 evidence.structured_plan.data_classification evidence.structured_plan.as_of_date
 evidence.structured_plan.baseline_periods[]
@@ -122,6 +136,33 @@ evidence.structured_plan.interventions[].context_id
 evidence.structured_plan.known_confounders[].severity
 evidence.structured_plan.known_confounders[].status
 evidence.structured_plan.quality_guardrail_available
+evidence.structured_plan.quality_guardrail_measure
+evidence.structured_plan.quality_guardrail_maximum_exception_rate_increase
+evidence.structured_plan.cohort_roles.adopter[]
+evidence.structured_plan.cohort_roles.comparison[]
+evidence.analysis.quality.baseline_observations
+evidence.analysis.quality.review_observations
+evidence.analysis.quality.baseline_assessed_items
+evidence.analysis.quality.review_assessed_items
+evidence.analysis.quality.baseline_exception_items
+evidence.analysis.quality.review_exception_items
+evidence.analysis.quality.baseline_exception_rate
+evidence.analysis.quality.review_exception_rate
+evidence.analysis.quality.exception_rate_change_percentage_points
+evidence.analysis.quality.sufficient
+evidence.analysis.quality.within_tolerance
+evidence.analysis.comparison.cohort_ids[]
+evidence.analysis.comparison.usage_observations
+evidence.analysis.comparison.cycle_time_observations
+evidence.analysis.comparison.baseline_completed_items
+evidence.analysis.comparison.review_completed_items
+evidence.analysis.comparison.baseline_median_cycle_time_hours
+evidence.analysis.comparison.review_median_cycle_time_hours
+evidence.analysis.comparison.cycle_time_percent
+evidence.analysis.comparison.review_active_user_rate
+evidence.analysis.comparison.difference_in_change_percentage_points
+evidence.analysis.comparison.sufficient
+evidence.analysis.comparison.adopter_improvement_exceeds_twice_comparison
 evidence.structured_plan.raw_retention_days
 evidence.customer_context.source evidence.customer_context.verification_status
 evidence.customer_context.authoritative evidence.customer_context.influence
@@ -174,6 +215,8 @@ evidence.analysis.association.directional_consistency
 evidence.analysis.association.baseline_cycle_time_slope_hours_per_period
 evidence.analysis.association.review_cycle_time_slope_hours_per_period
 evidence.analysis.association.slope_change_hours_per_period
+evidence.analysis.association.review_cycle_time_slope_tolerance_hours_per_period
+evidence.analysis.association.review_cycle_time_trend_rising
 evidence.analysis.association.projected_review_cycle_time_hours
 evidence.analysis.association.review_deviation_from_projection_hours
 evidence.analysis.association.projection_tolerance_hours
@@ -245,6 +288,17 @@ _INTEGER_FIELD_PATTERNS.update(
     {
         "evidence.observation_roots.usage[].cohort_size",
         "evidence.observation_roots.cycle_time[].cohort_size",
+        "evidence.observation_roots.quality[].cohort_size",
+        "evidence.observation_roots.quality[].assessed_items",
+        "evidence.observation_roots.quality[].exception_items",
+        "evidence.analysis.quality.baseline_observations",
+        "evidence.analysis.quality.review_observations",
+        "evidence.analysis.quality.baseline_assessed_items",
+        "evidence.analysis.quality.review_assessed_items",
+        "evidence.analysis.quality.baseline_exception_items",
+        "evidence.analysis.quality.review_exception_items",
+        "evidence.analysis.comparison.baseline_completed_items",
+        "evidence.analysis.comparison.review_completed_items",
     }
 )
 
@@ -276,7 +330,11 @@ _BOOLEAN_FIELD_PATTERNS = {
             ".exploratory_threshold_met",
             ".pre_existing_favourable_cycle_time_trend",
             ".review_beyond_baseline_trend",
+            ".review_cycle_time_trend_rising",
             ".comparative_metrics_suppressed",
+            ".sufficient",
+            ".within_tolerance",
+            ".adopter_improvement_exceeds_twice_comparison",
             ".within_two_percent",
             ".verified_by_system",
             ".customer_assertions_endorsed",
@@ -314,6 +372,7 @@ _NUMBER_FIELD_PATTERNS.update(
         "evidence.analysis.changes.active_user_rate_percentage_points",
         "evidence.financial_values.currency_consistency.implied_usd_per_aud",
         "evidence.financial_values.currency_consistency.declared_usd_per_aud",
+        "evidence.structured_plan.quality_guardrail_maximum_exception_rate_increase",
     }
 )
 
@@ -336,6 +395,8 @@ _NULLABLE_FIELD_PATTERNS = {
     "evidence.analysis.association.baseline_cycle_time_slope_hours_per_period",
     "evidence.analysis.association.review_cycle_time_slope_hours_per_period",
     "evidence.analysis.association.slope_change_hours_per_period",
+    "evidence.analysis.association.review_cycle_time_slope_tolerance_hours_per_period",
+    "evidence.analysis.association.review_cycle_time_trend_rising",
     "evidence.analysis.association.projected_review_cycle_time_hours",
     "evidence.analysis.association.review_deviation_from_projection_hours",
     "evidence.analysis.association.projection_tolerance_hours",
@@ -345,10 +406,26 @@ _NULLABLE_FIELD_PATTERNS = {
     "evidence.financial_values.currency_consistency",
     "evidence.financial_values.currency_consistency.implied_usd_per_aud",
     "evidence.narrative.model_error",
+    "evidence.structured_plan.quality_guardrail_measure",
+    "evidence.structured_plan.quality_guardrail_maximum_exception_rate_increase",
+    "evidence.structured_plan.cohort_roles",
+    "evidence.analysis.quality",
+    "evidence.analysis.quality.baseline_exception_rate",
+    "evidence.analysis.quality.review_exception_rate",
+    "evidence.analysis.quality.exception_rate_change_percentage_points",
+    "evidence.analysis.quality.within_tolerance",
+    "evidence.analysis.comparison",
+    "evidence.analysis.comparison.baseline_median_cycle_time_hours",
+    "evidence.analysis.comparison.review_median_cycle_time_hours",
+    "evidence.analysis.comparison.cycle_time_percent",
+    "evidence.analysis.comparison.review_active_user_rate",
+    "evidence.analysis.comparison.difference_in_change_percentage_points",
+    "evidence.analysis.comparison.adopter_improvement_exceeds_twice_comparison",
 }
 
 
-_OPTIONAL_FIELD_PATTERNS: set[str] = set()
+# The quality observation root exists only when a quality input was supplied.
+_OPTIONAL_FIELD_PATTERNS: set[str] = {"evidence.observation_roots.quality"}
 
 
 _FIELD_ENUMS = {
@@ -363,6 +440,7 @@ _FIELD_ENUMS = {
         "usage_aggregates",
         "cycle_time_aggregates",
         "baseline_plan",
+        "quality_aggregates",
     ),
     "evidence.structured_plan.data_classification": (
         "synthetic",
@@ -388,7 +466,7 @@ _FIELD_ENUMS = {
     "evidence.customer_context.records[].verification_status": (
         CUSTOMER_CONTEXT_STATUS,
     ),
-    "evidence.analysis.confidence.grade": ("Moderate", "Low", "Insufficient"),
+    "evidence.analysis.confidence.grade": ("High", "Moderate", "Low", "Insufficient"),
     "evidence.authoritative_claims[].source": (SYSTEM_TEMPLATE_SOURCE,),
     "evidence.limitations[].source": (SYSTEM_TEMPLATE_SOURCE,),
     "evidence.narrative.source": (SYSTEM_TEMPLATE_SOURCE,),

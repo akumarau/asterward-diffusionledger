@@ -12,9 +12,14 @@ sys.path.insert(0, str(ROOT))
 import diffusionledger as ledger  # noqa: E402
 
 
-GENERATED_PATH_COUNT = 525
-ATTESTED_PATH_COUNT = 533
-FIELD_RULE_COUNT = 222
+GENERATED_PATH_COUNT = 535
+ATTESTED_PATH_COUNT = 543
+EXTENDED_GENERATED_PATH_COUNT = 769
+EXTENDED_ATTESTED_PATH_COUNT = 777
+FIELD_RULE_COUNT = 267
+DEMONSTRATION_REJECTED = 204
+EXTENDED_REJECTED = 237
+EXTENDED = ROOT / "data" / "quality_comparison"
 INVARIANT_RULE_COUNT = 10
 SYSTEM_OWNED_AUTHORITIES = {
     "system_derived",
@@ -26,6 +31,20 @@ def _build() -> dict:
         ROOT / "data" / "usage_aggregates.csv",
         ROOT / "data" / "cycle_time_aggregates.csv",
         ROOT / "data" / "baseline_plan.json",
+    )
+
+
+def _build_extended() -> dict:
+    """A pack with a quality input and a comparison cohort.
+
+    The demonstration pack carries neither, so this pack is what exercises
+    the quality, comparison and cohort role rules.
+    """
+    return ledger.build_evidence_pack(
+        EXTENDED / "usage_aggregates.csv",
+        EXTENDED / "cycle_time_aggregates.csv",
+        EXTENDED / "baseline_plan.json",
+        quality_path=EXTENDED / "quality_aggregates.csv",
     )
 
 
@@ -123,11 +142,67 @@ def _assert_attest_refuses(case: unittest.TestCase, pack: dict, path: Path) -> N
         )
 
 
+def _required_and_cardinality_failures(attested: dict) -> tuple[list, list]:
+    missing_failures = []
+    for path in ledger.enumerate_emitted_paths(attested):
+        rule = ledger.resolve_field_rule(path)
+        if rule["presence"] != "required" or "[" in path.rsplit(".", 1)[-1]:
+            continue
+        forged = copy.deepcopy(attested)
+        _delete(forged, path)
+        if "evidence" in forged and "pack_digest" in forged and "attestations" in forged:
+            forged = _rehash(forged, path)
+        if ledger.verify_pack_integrity(forged)["overall_valid"]:
+            missing_failures.append(path)
+
+    arrays = [
+        path
+        for path in ledger.enumerate_emitted_paths(attested)
+        if isinstance(_get(attested, path), list) and _get(attested, path)
+    ]
+    cardinality_failures = []
+    for path in arrays:
+        for replacement in ([], [_get(attested, path)[0]] * 2):
+            forged = _mutated(attested, path, replacement)
+            if ledger.verify_pack_integrity(forged)["overall_valid"]:
+                cardinality_failures.append(path)
+    return missing_failures, cardinality_failures
+
+
+def _system_owned_mutation_results(
+    case: unittest.TestCase,
+    attested: dict,
+) -> tuple[list, list]:
+    rejected = []
+    accepted = []
+    attest_probes = {}
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "forged.json"
+        for emitted_path in ledger.enumerate_emitted_paths(attested):
+            rule = ledger.resolve_field_rule(emitted_path)
+            if rule["authority_class"] not in SYSTEM_OWNED_AUTHORITIES:
+                continue
+            replacement = ledger.field_rule_mutation(
+                emitted_path, _get(attested, emitted_path)
+            )
+            forged = _mutated(attested, emitted_path, replacement)
+            if ledger.verify_pack_integrity(forged)["overall_valid"]:
+                accepted.append(emitted_path)
+                continue
+            rejected.append(emitted_path)
+            attest_probes.setdefault(rule["derivation_rule_id"], forged)
+        for forged in attest_probes.values():
+            _assert_attest_refuses(case, forged, path)
+    return rejected, accepted
+
+
 class FieldRuleMatrixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.generated = _build()
         cls.attested = _attest(cls.generated)
+        cls.extended_generated = _build_extended()
+        cls.extended_attested = _attest(cls.extended_generated)
         cls.registry = ledger.get_field_rule_registry()
 
     def test_stable_complete_exactly_one_path_resolution(self) -> None:
@@ -139,6 +214,12 @@ class FieldRuleMatrixTests(unittest.TestCase):
         for label, pack, expected_count in (
             ("generated", self.generated, GENERATED_PATH_COUNT),
             ("attested", self.attested, ATTESTED_PATH_COUNT),
+            ("extended", self.extended_generated, EXTENDED_GENERATED_PATH_COUNT),
+            (
+                "extended_attested",
+                self.extended_attested,
+                EXTENDED_ATTESTED_PATH_COUNT,
+            ),
         ):
             with self.subTest(pack=label):
                 paths = ledger.enumerate_emitted_paths(pack)
@@ -152,11 +233,33 @@ class FieldRuleMatrixTests(unittest.TestCase):
                 for path in paths:
                     self.assertEqual(1, len(ledger.resolve_field_rules(path)), path)
 
-        exercised_patterns = set(
+        # The extended pack exercises every rule. The demonstration pack
+        # exercises all but the rules beneath its null quality, comparison
+        # and cohort role fields and its absent quality observation root.
+        registered_patterns = {rule["path_pattern"] for rule in self.registry}
+        extended_patterns = set(
+            ledger.field_rule_coverage(self.extended_attested)["resolved"].values()
+        )
+        self.assertEqual(registered_patterns, extended_patterns)
+        demonstration_patterns = set(
             ledger.field_rule_coverage(self.attested)["resolved"].values()
         )
-        registered_patterns = {rule["path_pattern"] for rule in self.registry}
-        self.assertEqual(registered_patterns, exercised_patterns)
+        unexercised = registered_patterns - demonstration_patterns
+        self.assertEqual(35, len(unexercised))
+        self.assertTrue(
+            all(
+                pattern.startswith(
+                    (
+                        "evidence.analysis.quality.",
+                        "evidence.analysis.comparison.",
+                        "evidence.structured_plan.cohort_roles.",
+                        "evidence.observation_roots.quality",
+                    )
+                )
+                for pattern in unexercised
+            ),
+            sorted(unexercised),
+        )
 
     def test_registry_is_immutable_and_patterns_cannot_overlap(self) -> None:
         with self.assertRaises(TypeError):
@@ -177,59 +280,44 @@ class FieldRuleMatrixTests(unittest.TestCase):
         self.assertEqual((), ledger.resolve_field_rules("evidence.attacker_unknown"))
 
     def test_all_required_fields_and_array_cardinalities_are_enforced(self) -> None:
-        missing_failures = []
-        for path in ledger.enumerate_emitted_paths(self.attested):
-            rule = ledger.resolve_field_rule(path)
-            if rule["presence"] != "required" or "[" in path.rsplit(".", 1)[-1]:
-                continue
-            forged = copy.deepcopy(self.attested)
-            _delete(forged, path)
-            if "evidence" in forged and "pack_digest" in forged and "attestations" in forged:
-                forged = _rehash(forged, path)
-            if ledger.verify_pack_integrity(forged)["overall_valid"]:
-                missing_failures.append(path)
-        self.assertEqual([], missing_failures, f"required paths accepted: {missing_failures}")
-
-        arrays = [
-            path
-            for path in ledger.enumerate_emitted_paths(self.attested)
-            if isinstance(_get(self.attested, path), list) and _get(self.attested, path)
-        ]
-        cardinality_failures = []
-        for path in arrays:
-            for replacement in ([], [_get(self.attested, path)[0]] * 2):
-                forged = _mutated(self.attested, path, replacement)
-                if ledger.verify_pack_integrity(forged)["overall_valid"]:
-                    cardinality_failures.append(path)
-        self.assertEqual(
-            [],
-            cardinality_failures,
-            f"array cardinality/duplicate accepted: {cardinality_failures}",
-        )
+        for label, attested in (
+            ("demonstration", self.attested),
+            ("extended", self.extended_attested),
+        ):
+            with self.subTest(pack=label):
+                missing, cardinality = _required_and_cardinality_failures(attested)
+                self.assertEqual([], missing, f"required paths accepted: {missing}")
+                self.assertEqual(
+                    [],
+                    cardinality,
+                    f"array cardinality/duplicate accepted: {cardinality}",
+                )
 
     def test_every_system_owned_path_rejects_mutation_after_outer_rehash(self) -> None:
-        rejected = []
-        accepted = []
-        attest_probes = {}
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "forged.json"
-            for emitted_path in ledger.enumerate_emitted_paths(self.attested):
-                rule = ledger.resolve_field_rule(emitted_path)
-                if rule["authority_class"] not in SYSTEM_OWNED_AUTHORITIES:
-                    continue
-                replacement = ledger.field_rule_mutation(
-                    emitted_path, _get(self.attested, emitted_path)
+        for label, attested, expected in (
+            ("demonstration", self.attested, DEMONSTRATION_REJECTED),
+            ("extended", self.extended_attested, EXTENDED_REJECTED),
+        ):
+            with self.subTest(pack=label):
+                rejected, accepted = _system_owned_mutation_results(self, attested)
+                self.assertEqual(
+                    [], accepted, f"system-owned mutations accepted: {accepted}"
                 )
-                forged = _mutated(self.attested, emitted_path, replacement)
-                if ledger.verify_pack_integrity(forged)["overall_valid"]:
-                    accepted.append(emitted_path)
-                    continue
-                rejected.append(emitted_path)
-                attest_probes.setdefault(rule["derivation_rule_id"], forged)
-            for forged in attest_probes.values():
-                _assert_attest_refuses(self, forged, path)
-        self.assertEqual([], accepted, f"system-owned mutations accepted: {accepted}")
-        self.assertEqual(197, len(rejected))
+                self.assertEqual(expected, len(rejected))
+
+    def test_optional_quality_root_cannot_be_dropped_or_added(self) -> None:
+        dropped = copy.deepcopy(self.extended_attested)
+        del dropped["evidence"]["observation_roots"]["quality"]
+        self.assertFalse(
+            ledger.verify_pack_integrity(_rehash(dropped))["overall_valid"]
+        )
+        added = copy.deepcopy(self.attested)
+        added["evidence"]["observation_roots"]["quality"] = copy.deepcopy(
+            self.extended_attested["evidence"]["observation_roots"]["quality"]
+        )
+        self.assertFalse(
+            ledger.verify_pack_integrity(_rehash(added))["overall_valid"]
+        )
 
     def test_mutation_operator_classes_are_deterministic_and_rejected(self) -> None:
         cases = {

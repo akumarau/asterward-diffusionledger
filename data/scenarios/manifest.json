@@ -20,6 +20,42 @@
     },
     {
       "basis": "design_assumption",
+      "parameter": "step_adoption_curve",
+      "source": "No external source. Used by step_then_flat and fading_step, where the whole effect arrives in the first review week.",
+      "value": "about 25% active at baseline, about 70% from the first review week"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "fading_effect",
+      "source": "No external source. Used by fading_step only.",
+      "value": "13% effect in the first review week, falling evenly to 0% by the last"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "mixed_cohort_levels",
+      "source": "No external source. Used by mixed_cohort_levels only. Other scenarios keep cohorts within 44 to 49 hours.",
+      "value": "typical cohort medians of 30, 38, 46, 54, 62 and 70 hours"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "quality_exception_rate",
+      "source": "No external source. Each assessed item is drawn independently, so window rates carry binomial noise.",
+      "value": "8% of assessed items carry a quality exception. The worsened scenario rises to 15% in review. Declared tolerance is 3 points."
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "comparison_cohorts",
+      "source": "No external source. Cohorts are assigned by declaration, not at random. In comparison_shares_improvement their cycle time falls by the same 13% without any rise in usage.",
+      "value": "three further cohorts of 29, 24 and 19 people stay at about 25% active through review"
+    },
+    {
+      "basis": "design_assumption",
+      "parameter": "shared_adopter_evidence",
+      "source": "No external source. Sharing the rows isolates what the quality input and the comparison cohorts change in the grade.",
+      "value": "quality_held_with_comparison, quality_worsened and comparison_shares_improvement reuse the adopter rows of value_shown"
+    },
+    {
+      "basis": "design_assumption",
       "parameter": "weekly_noise",
       "source": "No external source.",
       "value": "3% standard deviation on cohort median cycle time"
@@ -32,8 +68,33 @@
     }
   ],
   "data_classification": "synthetic",
-  "generator_version": "1.0.0",
+  "generator_version": "1.2.0",
   "scenarios": {
+    "comparison_shares_improvement": {
+      "purpose": "Quality holds, but comparison cohorts improve as much as adopter cohorts without any rise in usage.",
+      "sha256": {
+        "cycle_time.csv": "709e9c15b2889fde8f054e4be868d653f4d0d4814c4407e9ca90082a6ea7643c",
+        "plan.json": "0a2ebeceb7c8f12fca635911c36aaee576ead0ce47f90b15138a303fd029eb01",
+        "quality.csv": "ab3d4c7c29bb7b715287b9c58f841bd1c8eeda0a54793b3388eaa0a4c5979ca9",
+        "usage.csv": "510d67be1750aa339cdce5ac5fd6c205f4cbe0525023f8104622a2851f0b014e"
+      }
+    },
+    "fading_step": {
+      "purpose": "Cycle time steps down at rollout, then climbs back to its starting level.",
+      "sha256": {
+        "cycle_time.csv": "8ab02c90ed37943583215e2bcaef6de1eda0a174b9b1e19fca3f4f95725fe8dc",
+        "plan.json": "582df7344880b5f01931df1980f9c717924c25ca0657ab93e6622bf1c230f979",
+        "usage.csv": "0cc6bed98269899110e2da0b6cb843889641b097ee2a8393f12c4cbba6aa9b30"
+      }
+    },
+    "mixed_cohort_levels": {
+      "purpose": "Cohorts start from very different cycle times and every cohort improves.",
+      "sha256": {
+        "cycle_time.csv": "64fb64d1a0a9ee8d4ae3f67bafbea6954e0c576a373fa65c3ca8b6f30cbd207c",
+        "plan.json": "46b3fcc044471e010b2421ef29fed04167cd0ef5da8ae33ddbf45388abbd5963",
+        "usage.csv": "8c5f24204c8cf6b69f1f70e6e7d671ed007a7b99279744f8f96be67af2685027"
+      }
+    },
     "no_effect": {
       "purpose": "Usage rises and cycle time does not move.",
       "sha256": {
@@ -50,12 +111,38 @@
         "usage.csv": "6ebeaaed8b64633bf62004c6af6fd253a17e20b1e39aa0020ab5d8e1a3d30c2f"
       }
     },
+    "quality_held_with_comparison": {
+      "purpose": "Adopter cycle time falls, quality holds and comparison cohorts do not move.",
+      "sha256": {
+        "cycle_time.csv": "41e69497fc7a0de8dfd150a2b9685f1ce41ccd8bd87769d2850f8dba6e8d8fc8",
+        "plan.json": "07c3faae979c2be149f2c53941e091cd288052dad8a5554602414a0345349103",
+        "quality.csv": "f2d614038f29d7f07337726c15fdcdf23035219ded09013dca73171fa56c19ba",
+        "usage.csv": "80ce4ef6e8a88fbddfe20a8507ea6527fe727c07aa595634b690ebc713e45ad9"
+      }
+    },
+    "quality_worsened": {
+      "purpose": "Cycle time falls while the quality exception rate rises.",
+      "sha256": {
+        "cycle_time.csv": "75687472975112ebb392bee8d263833e335b913f9623668a4d451e1f16d7b255",
+        "plan.json": "44a47bb3a91bdec688686a0c2c0fe04d4c5c792b836310091cd58ad01dc0a80a",
+        "quality.csv": "db8df970df4808e296f4f31659812d9c50a37b95f87c70cbe20e8da4351b89fa",
+        "usage.csv": "96cce8257dfc6746646c3568464453595820fed839a416a4588bc60c5bf60b14"
+      }
+    },
     "sparse_evidence": {
       "purpose": "Review observations are missing and volumes are thin.",
       "sha256": {
         "cycle_time.csv": "1b94e40dd5cdb5dadddef9a68431570a38666e71785cd5d875e558cda90570b7",
         "plan.json": "b6da61d361d8d54fb5c8bc1a1504d8031f8b0626f53eb32fcfc28fdc039700b6",
         "usage.csv": "acd213ccab6d9a21beebee5429e008b2552afa24118da02ea3d11015cbc7bef2"
+      }
+    },
+    "step_then_flat": {
+      "purpose": "Cycle time steps down at rollout and then holds level.",
+      "sha256": {
+        "cycle_time.csv": "da89b8793eb11d1bb58c9dc8fde80c3d4d7d8dcc5dcf3fb469310fce6931b92c",
+        "plan.json": "765a34a0c8072d56f787efd4490bd5420200faaca44dacfa4316f4126f1050d2",
+        "usage.csv": "e1fa5a6f041f5033273dbc0e6e17fca978392881977e69f4414dab79dee109ca"
       }
     },
     "undersized_cohort": {

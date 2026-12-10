@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diffusionledger"
-version = "0.2.0"
+version = "0.4.0"
 description = "Asterward Diffusion Ledger: privacy guarded, deterministic aggregate evidence packs and human review"
 authors = [{ name = "Asterward" }]
 readme = "README.md"
@@ -15,6 +15,7 @@ dependencies = []
 
 [project.scripts]
 diffusionledger = "diffusionledger_core.cli:main"
+diffusionledger-verify = "diffusionledger_core.verifier:main"
 
 [tool.setuptools]
 py-modules = ["diffusionledger"]

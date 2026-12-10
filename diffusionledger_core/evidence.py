@@ -41,6 +41,7 @@ from .finance import (
 )
 from .inputs import (
     _parse_cycle_time_rows,
+    _parse_quality_rows,
     _parse_usage_rows,
 )
 from .jsonio import (
@@ -67,6 +68,7 @@ def build_evidence_pack(
     cycle_path: Path,
     plan_path: Path,
     narrative_command: str | ModelAdapter | None = None,
+    quality_path: Path | None = None,
 ) -> dict[str, Any]:
     usage_snapshot = _read_input_snapshot(
         usage_path, MAX_AGGREGATE_INPUT_BYTES, "usage aggregates"
@@ -80,9 +82,17 @@ def build_evidence_pack(
         plan_path, MAX_PLAN_INPUT_BYTES, "baseline plan"
     )
     plan = _parse_plan(plan_snapshot)
+    quality_snapshot = (
+        _read_input_snapshot(
+            quality_path, MAX_AGGREGATE_INPUT_BYTES, "quality aggregates"
+        )
+        if quality_path is not None
+        else None
+    )
     return _compose_pack(
         usage_rows, cycle_rows, plan,
         usage_snapshot, cycle_snapshot, plan_snapshot, narrative_command,
+        quality_snapshot,
     )
 
 
@@ -91,6 +101,7 @@ def build_evidence_pack_from_snapshots(
     cycle_snapshot: bytes,
     plan_snapshot: bytes,
     narrative_command: str | ModelAdapter | None = None,
+    quality_snapshot: bytes | None = None,
 ) -> dict[str, Any]:
     """Analyse the exact validated handoff bytes without reopening source files.
 
@@ -102,6 +113,13 @@ def build_evidence_pack_from_snapshots(
         or len(usage_snapshot) > MAX_AGGREGATE_INPUT_BYTES
         or len(cycle_snapshot) > MAX_AGGREGATE_INPUT_BYTES
         or len(plan_snapshot) > MAX_PLAN_INPUT_BYTES
+        or (
+            quality_snapshot is not None
+            and (
+                not isinstance(quality_snapshot, bytes)
+                or len(quality_snapshot) > MAX_AGGREGATE_INPUT_BYTES
+            )
+        )
     ):
         raise EvidenceError("input snapshots exceed their declared size limits.")
     return _compose_pack(
@@ -109,6 +127,7 @@ def build_evidence_pack_from_snapshots(
         _parse_cycle_time_rows(cycle_snapshot),
         _parse_plan(plan_snapshot),
         usage_snapshot, cycle_snapshot, plan_snapshot, narrative_command,
+        quality_snapshot,
     )
 
 
@@ -120,8 +139,14 @@ def _compose_pack(
     cycle_snapshot: bytes,
     plan_snapshot: bytes,
     narrative_command: str | ModelAdapter | None,
+    quality_snapshot: bytes | None = None,
 ) -> dict[str, Any]:
-    raw_analysis = analyse_evidence(usage_rows, cycle_rows, plan)
+    quality_rows = (
+        _parse_quality_rows(quality_snapshot)
+        if quality_snapshot is not None
+        else None
+    )
+    raw_analysis = analyse_evidence(usage_rows, cycle_rows, plan, quality_rows)
     analysis = _coded_analysis(_reportable_analysis(raw_analysis))
     manifest = _input_manifest(
         usage_snapshot,
@@ -129,11 +154,15 @@ def _compose_pack(
         plan_snapshot,
         usage_rows,
         cycle_rows,
+        quality_snapshot,
+        quality_rows,
     )
     observation_roots = {
         "usage": copy.deepcopy(usage_rows),
         "cycle_time": copy.deepcopy(cycle_rows),
     }
+    if quality_rows is not None:
+        observation_roots["quality"] = copy.deepcopy(quality_rows)
     for role, row_count in _derive_manifest_row_counts(observation_roots).items():
         manifest[role]["rows"] = row_count
     structured_plan = _structured_plan(plan)

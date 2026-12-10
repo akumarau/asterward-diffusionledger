@@ -10,13 +10,16 @@ import math
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 from .contracts import (
+    COHORT_ID_PATTERN,
     CONFOUNDER_SEVERITIES,
     CONTRACT_VERSION,
     DIRECT_IDENTIFIER_PATTERN,
     DataValidationError,
     MAX_PLAN_INPUT_BYTES,
     MAX_RAW_RETENTION_DAYS,
+    OPTIONAL_PLAN_FIELDS,
     PLAN_FIELDS,
+    QUALITY_MEASURES,
     PrivacyViolation,
     RATIO_DECIMAL_PLACES,
     REVIEWER_REFERENCE_PATTERN,
@@ -77,7 +80,12 @@ def _require_nonempty_text(value: Any, location: str) -> str:
 
 
 def _validate_plan_schema(plan: dict[str, Any]) -> None:
-    _validate_object_keys(plan, PLAN_FIELDS, "baseline plan")
+    _validate_object_keys(
+        plan,
+        PLAN_FIELDS | OPTIONAL_PLAN_FIELDS,
+        "baseline plan",
+        required=PLAN_FIELDS,
+    )
     _validate_object_keys(
         plan["measure"],
         {"field", "label", "direction", "unit"},
@@ -135,9 +143,16 @@ def _validate_plan_schema(plan: dict[str, Any]) -> None:
         )
     _validate_object_keys(
         plan["quality_guardrail"],
-        {"available", "notes"},
+        {"available", "notes", "measure", "maximum_exception_rate_increase"},
         "quality guardrail",
+        required={"available", "notes"},
     )
+    if "cohort_roles" in plan:
+        _validate_object_keys(
+            plan["cohort_roles"],
+            {"adopter", "comparison"},
+            "cohort roles",
+        )
 
 
 def _validate_plan_text_contracts(plan: dict[str, Any]) -> None:
@@ -245,6 +260,70 @@ def _require_json_integer(value: Any, field: str) -> int:
     return value
 
 
+def _normalise_quality_guardrail(guardrail: dict[str, Any]) -> dict[str, Any]:
+    """A measured guardrail names its measure and its tolerance together."""
+    measure = guardrail.get("measure")
+    tolerance = guardrail.get("maximum_exception_rate_increase")
+    if (measure is None) != (tolerance is None):
+        raise DataValidationError(
+            "quality guardrail must declare measure and "
+            "maximum_exception_rate_increase together."
+        )
+    if measure is not None:
+        if measure not in QUALITY_MEASURES:
+            raise DataValidationError(
+                "quality guardrail measure must be rework_rate or defect_rate."
+            )
+        if not guardrail["available"]:
+            raise DataValidationError(
+                "a measured quality guardrail must be marked available."
+            )
+        tolerance = _validate_ratio(tolerance, "maximum_exception_rate_increase")
+    return {
+        "available": guardrail["available"],
+        "notes": guardrail["notes"],
+        "measure": measure,
+        "maximum_exception_rate_increase": tolerance,
+    }
+
+
+def _normalise_cohort_roles(roles: Any) -> dict[str, list[str]] | None:
+    """Adopter and comparison cohorts are declared, never inferred from usage."""
+    if roles is None:
+        return None
+    normalised: dict[str, list[str]] = {}
+    for role in ("adopter", "comparison"):
+        identifiers = roles[role]
+        if (
+            not isinstance(identifiers, list)
+            or not identifiers
+            or not all(isinstance(value, str) for value in identifiers)
+        ):
+            raise DataValidationError(
+                f"cohort roles {role} must be a non-empty list of cohort identifiers."
+            )
+        cleaned = [value.strip() for value in identifiers]
+        for value in cleaned:
+            if (
+                not COHORT_ID_PATTERN.fullmatch(value)
+                or _prohibited_name(value)
+                or DIRECT_IDENTIFIER_PATTERN.search(value)
+            ):
+                raise PrivacyViolation(
+                    f"cohort roles {role} has an unsafe cohort identifier."
+                )
+        if len(set(cleaned)) != len(cleaned):
+            raise DataValidationError(
+                f"cohort roles {role} repeats a cohort identifier."
+            )
+        normalised[role] = sorted(cleaned)
+    if set(normalised["adopter"]) & set(normalised["comparison"]):
+        raise DataValidationError(
+            "a cohort cannot be both an adopter and a comparison cohort."
+        )
+    return normalised
+
+
 def load_plan(path: Path) -> dict[str, Any]:
     snapshot = _read_input_snapshot(
         path,
@@ -311,6 +390,10 @@ def _parse_plan(snapshot: bytes) -> dict[str, Any]:
         raise DataValidationError(
             "quality guardrail availability must be boolean."
         )
+    plan["quality_guardrail"] = _normalise_quality_guardrail(
+        plan["quality_guardrail"]
+    )
+    plan["cohort_roles"] = _normalise_cohort_roles(plan.get("cohort_roles"))
     thresholds = plan["thresholds"]
     for field in (
         "minimum_period_coverage_ratio",

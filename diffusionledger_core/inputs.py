@@ -20,6 +20,7 @@ from .contracts import (
     MIN_COHORT_SIZE,
     PROMPT_INJECTION_PATTERN,
     PrivacyViolation,
+    QUALITY_COLUMNS,
     USAGE_COLUMNS,
 )
 from .jsonio import (
@@ -308,3 +309,69 @@ def load_cycle_time_rows(path: Path) -> list[dict[str, Any]]:
         "cycle time aggregates",
     )
     return _parse_cycle_time_rows(snapshot)
+
+
+def _parse_quality_rows(snapshot: bytes) -> list[dict[str, Any]]:
+    """Parse the optional aggregate quality input: exceptions among assessed items."""
+    raw_rows = _read_csv_snapshot(
+        snapshot,
+        QUALITY_COLUMNS,
+        "quality aggregates",
+    )
+    parsed_rows: list[dict[str, Any]] = []
+    seen_keys: set[tuple[str, str]] = set()
+
+    for row_number, row in enumerate(raw_rows, start=2):
+        period, cohort_id, cohort_size = _validate_common_row(
+            row,
+            "quality aggregates",
+            row_number,
+        )
+        key = (period, cohort_id)
+        if key in seen_keys:
+            raise DataValidationError(
+                f"quality aggregates contain duplicate key {period}/{cohort_id}."
+            )
+        seen_keys.add(key)
+
+        assessed_items = _parse_int(
+            row,
+            "assessed_items",
+            "quality aggregates",
+            row_number,
+        )
+        exception_items = _parse_int(
+            row,
+            "exception_items",
+            "quality aggregates",
+            row_number,
+        )
+        if assessed_items <= 0:
+            raise DataValidationError(
+                f"quality aggregates row {row_number} has no assessed items."
+            )
+        if exception_items < 0 or exception_items > assessed_items:
+            raise DataValidationError(
+                f"quality aggregates row {row_number} has more exceptions "
+                "than assessed items, or a negative count."
+            )
+
+        parsed_rows.append(
+            {
+                "period": period,
+                "cohort_id": cohort_id,
+                "cohort_size": cohort_size,
+                "assessed_items": assessed_items,
+                "exception_items": exception_items,
+            }
+        )
+    return parsed_rows
+
+
+def load_quality_rows(path: Path) -> list[dict[str, Any]]:
+    snapshot = _read_input_snapshot(
+        path,
+        MAX_AGGREGATE_INPUT_BYTES,
+        "quality aggregates",
+    )
+    return _parse_quality_rows(snapshot)

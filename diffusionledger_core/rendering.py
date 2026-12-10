@@ -110,6 +110,7 @@ def render_html(
     rec_action = _render_template(confidence["recommended_action_id"], analysis)
     grade = str(confidence["grade"])
     badge_color = {
+        "High": "#047857",
         "Moderate": "#1d4ed8",
         "Low": "#b45309",
         "Insufficient": "#b91c1c",
@@ -143,8 +144,30 @@ def render_html(
             f"<tr><td>Completed Items</td><td>{esc(str(b_cycle['completed_items']))}</td>"
             f"<td>{esc(str(r_cycle['completed_items']))}</td>"
             f"<td>r = {esc(str(assoc['exploratory_review_window_correlation']))}, directional consistency = {esc(str(assoc['directional_consistency']))}</td></tr>"
-            "</tbody></table>"
         )
+        quality = analysis.get("quality")
+        if quality is not None:
+            measure = evidence["structured_plan"]["quality_guardrail_measure"]
+            held = {True: "within tolerance", False: "beyond tolerance"}.get(
+                quality["within_tolerance"], "not assessed"
+            )
+            metrics_html += (
+                f"<tr><td>Quality Exception Rate (<code>{esc(str(measure))}</code>)</td>"
+                f"<td>{esc(str(quality['baseline_exception_rate']))}</td>"
+                f"<td>{esc(str(quality['review_exception_rate']))}</td>"
+                f"<td>{esc(str(quality['exception_rate_change_percentage_points']))} pp, {esc(held)}</td></tr>"
+            )
+        comparison = analysis.get("comparison")
+        if comparison is not None:
+            metrics_html += (
+                "<tr><td>Comparison Cohorts: Median Cycle Time (Hours)</td>"
+                f"<td>{esc(str(comparison['baseline_median_cycle_time_hours']))}</td>"
+                f"<td>{esc(str(comparison['review_median_cycle_time_hours']))}</td>"
+                f"<td>{esc(str(comparison['cycle_time_percent']))}%, difference from adopters "
+                f"{esc(str(comparison['difference_in_change_percentage_points']))} pp "
+                "(descriptive, cohorts not randomly assigned)</td></tr>"
+            )
+        metrics_html += "</tbody></table>"
 
     cost_html = ""
     if isinstance(cost_context, dict):

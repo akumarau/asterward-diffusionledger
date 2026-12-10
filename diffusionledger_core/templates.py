@@ -90,6 +90,14 @@ STATIC_TEMPLATES = {
     "narrative.confidence": (
         "Evidence confidence is {grade_lower} under declared review thresholds."
     ),
+    "narrative.quality": (
+        "The share of assessed items with a quality exception moved from "
+        "{baseline_quality:.1f}% to {review_quality:.1f}%."
+    ),
+    "narrative.comparison": (
+        "Median cycle time changed by {adopter_change:.1f}% in adopter cohorts "
+        "and by {comparison_change:.1f}% in comparison cohorts over the same periods."
+    ),
     "limitation.synthetic_permissions": (
         "This synthetic dataset cannot demonstrate production data permissions."
     ),
@@ -101,6 +109,14 @@ STATIC_TEMPLATES = {
     ),
     "limitation.quality_missing": (
         "No quality measure was supplied for this demonstration."
+    ),
+    "limitation.quality_supplied": (
+        "The quality measure is a customer supplied aggregate, and its "
+        "definition remains unverified by this system."
+    ),
+    "limitation.comparison_descriptive": (
+        "Comparison cohorts were declared by the customer and were not "
+        "randomly assigned, so the comparison is descriptive only."
     ),
     "limitation.finance_derived": (
         "Customer-supplied financial inputs and system-derived currency conversions "
@@ -122,6 +138,8 @@ NARRATOR_ID_ALIASES = {
     "cycle_time": "narrative.cycle_time",
     "association": "narrative.association",
     "confidence": "narrative.confidence",
+    "quality": "narrative.quality",
+    "comparison": "narrative.comparison",
 }
 
 
@@ -190,6 +208,8 @@ def _template_parameters(analysis: dict[str, Any]) -> dict[str, Any]:
     review_usage = decoded["review"]["usage"]
     baseline_cycle = decoded["baseline"]["cycle_time"]
     review_cycle = decoded["review"]["cycle_time"]
+    quality = decoded.get("quality")
+    comparison = decoded.get("comparison")
     return {
         "usage_direction": _change_verb(
             decoded["changes"]["active_user_rate_percent"]
@@ -210,7 +230,18 @@ def _template_parameters(analysis: dict[str, Any]) -> dict[str, Any]:
             if review_cycle else 0.0
         ),
         "grade_lower": decoded["confidence"]["grade"].lower(),
+        "baseline_quality": _percent_or_zero(quality, "baseline_exception_rate"),
+        "review_quality": _percent_or_zero(quality, "review_exception_rate"),
+        "adopter_change": decoded["changes"]["cycle_time_percent"] or 0.0,
+        "comparison_change": (
+            (comparison or {}).get("cycle_time_percent") or 0.0
+        ),
     }
+
+
+def _percent_or_zero(block: dict[str, Any] | None, field: str) -> float:
+    value = (block or {}).get(field)
+    return value * 100 if value is not None else 0.0
 
 
 def _render_template(template_id: str, analysis: dict[str, Any]) -> str:
@@ -234,12 +265,19 @@ def _authoritative_record(
 def _eligible_narrative_ids(analysis: dict[str, Any]) -> list[str]:
     if analysis["confidence"]["grade"] == "Insufficient":
         return ["narrative.insufficient", "narrative.insufficient_action"]
-    return [
+    eligible = [
         "narrative.usage",
         "narrative.cycle_time",
         "narrative.association",
-        "narrative.confidence",
     ]
+    quality = analysis.get("quality")
+    if quality is not None and quality["sufficient"]:
+        eligible.append("narrative.quality")
+    comparison = analysis.get("comparison")
+    if comparison is not None and comparison["sufficient"]:
+        eligible.append("narrative.comparison")
+    eligible.append("narrative.confidence")
+    return eligible
 
 
 def _structured_plan(plan: dict[str, Any]) -> dict[str, Any]:
@@ -267,6 +305,11 @@ def _structured_plan(plan: dict[str, Any]) -> dict[str, Any]:
             for item in plan["known_confounders"]
         ],
         "quality_guardrail_available": plan["quality_guardrail"]["available"],
+        "quality_guardrail_measure": plan["quality_guardrail"].get("measure"),
+        "quality_guardrail_maximum_exception_rate_increase": plan[
+            "quality_guardrail"
+        ].get("maximum_exception_rate_increase"),
+        "cohort_roles": copy.deepcopy(plan.get("cohort_roles")),
         "raw_retention_days": plan["raw_retention_days"],
     }
 
@@ -279,6 +322,10 @@ def _limitation_ids(plan: dict[str, Any]) -> list[str]:
     ]
     if not plan["quality_guardrail"]["available"]:
         identifiers.append("limitation.quality_missing")
+    if plan["quality_guardrail"].get("measure") is not None:
+        identifiers.append("limitation.quality_supplied")
+    if plan.get("cohort_roles") is not None:
+        identifiers.append("limitation.comparison_descriptive")
     derived = any(
         plan["financial_context"][currency]["calculated_by_agent"]
         for currency in ("aud", "usd")

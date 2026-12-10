@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0",
+  "initiative_id": "DL-DEMO-002",
+  "initiative_name": "Synthetic service request drafting trial with quality and comparison evidence",
+  "workflow": "Service request response drafting",
+  "data_classification": "synthetic",
+  "as_of_date": "2026-08-31",
+  "decision_question": "Should reviewers continue this workflow trial using stronger evidence?",
+  "baseline_periods": [
+    "2026-W23",
+    "2026-W24",
+    "2026-W25",
+    "2026-W26"
+  ],
+  "review_periods": [
+    "2026-W27",
+    "2026-W28",
+    "2026-W29",
+    "2026-W30"
+  ],
+  "measure": {
+    "field": "median_cycle_time_hours",
+    "label": "Median cycle time",
+    "direction": "lower",
+    "unit": "hours"
+  },
+  "thresholds": {
+    "minimum_period_coverage_ratio": 1.0,
+    "minimum_completed_items_per_window": 180,
+    "minimum_directional_consistency": 0.75,
+    "minimum_absolute_correlation": 0.5
+  },
+  "interventions": [
+    {
+      "period": "2026-W27",
+      "description": "A structured drafting checklist started before the review window."
+    },
+    {
+      "period": "2026-W27",
+      "description": "Managers received weekly coaching about verification and escalation practices."
+    }
+  ],
+  "known_confounders": [
+    {
+      "severity": "moderate",
+      "status": "addressed",
+      "description": "Seasonal demand changed slightly during the review window and was reviewed against the comparison cohort."
+    }
+  ],
+  "owners": {
+    "business_owner_role": "Synthetic operations manager",
+    "finance_reviewer_role": "Synthetic finance reviewer"
+  },
+  "financial_context": {
+    "status": "customer_supplied_synthetic_scenario",
+    "aud": {
+      "amount": 120000,
+      "basis": "Synthetic annual planning value supplied for demonstration only."
+    },
+    "usd": {
+      "amount": 78000,
+      "basis": "Synthetic annual planning value supplied for demonstration only."
+    },
+    "exchange_rate": {
+      "usd_per_aud": 0.65,
+      "as_of_date": "2026-08-31",
+      "source": "Synthetic demonstration input, not a current market rate."
+    }
+  },
+  "quality_guardrail": {
+    "available": true,
+    "notes": "Rework is counted when a completed response is reopened within fourteen days.",
+    "measure": "rework_rate",
+    "maximum_exception_rate_increase": 0.02
+  },
+  "raw_retention_days": 0,
+  "cohort_roles": {
+    "adopter": [
+      "case_ops_alpha",
+      "case_ops_beta"
+    ],
+    "comparison": [
+      "case_ops_gamma"
+    ]
+  }
+}

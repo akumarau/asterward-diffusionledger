@@ -2,24 +2,114 @@
 
 ![Asterward Diffusion Ledger: evidence before enterprise AI expansion](assets/diffusionledger-cover.png)
 
-**Evidence before enterprise AI expansion.**
+**Evidence a finance reviewer can attest and an auditor can verify alone.**
 
 Enterprises can see AI activity. Few can show a finance reviewer what that
-activity changed. Asterward Diffusion Ledger turns approved aggregate exports into a
-reviewable evidence pack. It refuses unsafe data, avoids causal claims and
-leaves every decision with a human reviewer.
+activity changed. Asterward Diffusion Ledger turns approved aggregate exports
+into an evidence pack about AI usage and one operational outcome. A finance
+reviewer records a decision against that exact pack. Anyone who holds the pack
+can then verify it independently, with one file and no access to the team
+that produced it.
 
 Background article: [Your AI dashboard shows activity. Your CFO wants evidence.](https://www.linkedin.com/pulse/your-ai-dashboard-shows-activity-cfo-wants-evidence-anupam-kumar-ia0xe/)
 
-> **Status:** reference implementation, release 0.2.0. Tested thoroughly and
+> **Status:** reference implementation, release 0.4.0. Tested thoroughly and
 > validated on calibrated synthetic enterprise data. Production pilots with
 > design partners are the next stage. See [validation status](#validation-status).
 > Demonstrations on request: contact@asterward.com.au
 
-Asterward Diffusion Ledger ships an independently installable Python library and
-command line package, with a guided offline Windows demonstration.
-No LLM or AI assistant installation is required for deterministic evidence.
-See [installation](docs/INSTALLATION.md) and [module handover](docs/MODULES.md).
+## Attest and verify
+
+| Step | Who | What happens | What it produces |
+|---|---|---|---|
+| 1. Build | Analyst | `diffusionledger analyse` reads aggregate usage, aggregate outcomes and a review plan. Privacy gates run before any calculation. | `evidence_pack.json` and a matching Markdown pack. |
+| 2. Attest | Finance reviewer | `diffusionledger attest` records a role, a decision, a date and a reason code. | A reviewer record bound to the pack digest. |
+| 3. Verify | Auditor or any third party | `diffusionledger-verify` recomputes the analysis, the grade, the wording and the digests from the aggregate observations inside the pack. | PASS or FAIL for each check, and the reviewer records found. |
+
+### Finance attestation
+
+A reviewer record holds `reviewer_role`, a pseudonymous `reviewer_reference`,
+`decision`, `review_date`, `reason_code` and the evidence digest it was made
+against. Roles are `finance_reviewer`, `business_owner` and
+`privacy_reviewer`. Decisions are `accept`, `revise` and `reject`.
+
+* Attestation is refused unless the pack verifies first.
+* Any change to the pack after attestation fails verification.
+* The reviewer keeps the decision. No model and no calculation can change it.
+* A reviewer record is a digest bound integrity record. It is not a legal
+  signature and does not endorse customer supplied text.
+
+### Independent verification
+
+The verifier ships as one file, `diffusionledger-verify-0.4.0.pyz`. It needs
+Python 3.11 or newer and nothing else. It reads files only. It never calls a
+model, starts a process or opens a network connection, and a test enforces
+that.
+
+```powershell
+python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.attested.json
+```
+
+The report starts with the verifier version, its registry and the pack file
+SHA-256, then lists each check:
+
+```text
+Pack schema: PASS
+Evidence digest: PASS
+Attestation digest: PASS
+Run identifier: PASS
+Field rule registry: PASS
+Original input usage_aggregates: not supplied
+Original input cycle_time_aggregates: not supplied
+Original input baseline_plan: not supplied
+Reviewer records: 1
+  finance_reviewer revise on 2026-09-01 (quality_evidence_required)
+
+Overall integrity: PASS
+```
+
+Add `--usage`, `--cycle-time` and `--plan` with the original files to confirm
+the pack was built from those exact bytes. A pack built with a quality input
+also lists `quality_aggregates`, matched with `--quality`. Exit code 0 means every check
+passed. Exit code 5 means a check failed or the pack could not be read.
+
+A pass shows the pack is complete, internally consistent and unchanged, and
+that every system value recomputes from the observations it carries. A pass
+does not show that the aggregate inputs are true. That needs the original
+inputs or an external signature. Changing a grade and rehashing the pack still
+fails, because the grade is recomputed.
+
+Build the verifier with `python tools/build_verifier.py`. The build is byte
+for byte reproducible, so its SHA-256 can be published and compared.
+
+### Independence
+
+Cost data is context, never a benefit input. A pack is built from usage,
+outcomes and the review plan only. It reports no savings and no return on
+investment. See the [independence and standards note](docs/INDEPENDENCE_AND_STANDARDS.md),
+which also maps the pack to Australia's Guidance for AI Adoption.
+
+### What a finance reader sees
+
+[A one page sample for a CFO](docs/samples/cfo_evidence_pack_sample.html)
+shows the grade, what the evidence supports saying, what it does not, the
+finance sign-off and the independent check. `tools/build_cfo_sample.py`
+builds it from a synthetic scenario with the real pipeline, so every figure
+on it comes from an attested and verified evidence pack.
+
+### Try it with the bundled synthetic data
+
+```powershell
+python .\diffusionledger.py analyse --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json --output .\output
+python .\diffusionledger.py attest --pack .\output\evidence_pack.json --reviewer-role finance_reviewer --reviewer-reference FIN_REVIEWER_01 --decision revise --review-date 2026-09-01 --reason-code quality_evidence_required --output .\output\evidence_pack.attested.json
+python .\tools\build_verifier.py
+python -I .\dist\diffusionledger-verify-0.4.0.pyz .\output\evidence_pack.attested.json --usage .\data\usage_aggregates.csv --cycle-time .\data\cycle_time_aggregates.csv --plan .\data\baseline_plan.json
+```
+
+The package is an independently installable Python library and command line
+tool, with a guided offline Windows demonstration. No LLM or AI assistant
+installation is required for deterministic evidence. See
+[installation](docs/INSTALLATION.md) and [module handover](docs/MODULES.md).
 
 ## Problem
 
@@ -50,9 +140,9 @@ remain unchanged. Wheels, source archives and guided demo ZIPs are built in
 | Stage | Agent action | Produced evidence |
 |---|---|---|
 | Validate | Check exact schemas, cohort sizes, retention, and prohibited fields. | A privacy decision with explicit failure reasons. |
-| Compare | Calculate baseline and review usage and cycle time indicators. | Transparent descriptive changes using declared measurement periods. |
+| Compare | Calculate baseline and review usage and cycle time indicators for adopter cohorts. Describe comparison cohorts and the quality exception rate beside them when the plan declares them. | Transparent descriptive changes using declared measurement periods. |
 | Associate | Compare aggregate usage rates with median cycle time. | A correlation and directional consistency result. |
-| Grade | Apply customer supplied coverage and sufficiency thresholds. | Moderate, Low, or Insufficient prototype confidence. |
+| Grade | Apply customer supplied coverage and sufficiency thresholds, the declared quality tolerance and any declared comparison cohorts. | High, Moderate, Low, or Insufficient prototype confidence. |
 | Contract | Separate validated codes and metrics from customer-provided context. | A closed-world evidence contract with explicit authority metadata. |
 | Render | Produce matching Markdown and JSON evidence packs. | Reviewable evidence with provenance hashes and limitations. |
 | Attest | Bind reviewer decisions against the evidence pack digest. | A digest bound integrity record. |
@@ -64,9 +154,10 @@ Deterministic calculations remain authoritative throughout every processing stag
 
 | Area | Status | Evidence |
 |---|---|---|
-| Deterministic pipeline, privacy floor, evidence contract and integrity verification | Tested thoroughly | 115 automated tests, all passing. See [test results](#test-results). |
-| Behaviour under realistic noise, missing data and null effects | Validated on calibrated synthetic enterprise data | Five seeded scenarios and 2,500 robustness runs. See below. |
+| Deterministic pipeline, privacy floor, evidence contract, integrity verification and the standalone verifier | Tested thoroughly | 221 automated tests, all passing. See [test results](#test-results). |
+| Behaviour under realistic noise, missing data and null effects | Validated on calibrated synthetic enterprise data | Eleven seeded scenarios and 5,500 robustness runs. See below. |
 | Aggregate handoff from Asterward Relay | Validated on approved synthetic fixtures | [Aggregate handoff](docs/AGGREGATE_HANDOFF.md). |
+| Vendor neutral intake: producer registry, usage metrics report adapter and usage dashboard export adapter | Validated on synthetic exports shaped like the published formats. Not yet run on a real export. | [Intake adapters](docs/INTAKE_ADAPTERS.md). |
 | Production data | Next stage | Production pilots with design partners. |
 | Pricing and packaging | Next stage | Set with design partners. |
 
@@ -75,9 +166,11 @@ this repository. Nothing here is a measured result from an organisation.
 
 ## Synthetic enterprise validation
 
-`tools/synthetic_enterprise.py` builds five scenarios from one fixed seed. Each
-scenario has six cohorts of 14 to 38 people, eight baseline weeks and eight
-review weeks. The real command line pipeline analyses every scenario.
+`tools/synthetic_enterprise.py` builds eleven scenarios from one fixed seed.
+Each scenario has six adopter cohorts of 14 to 38 people, eight baseline weeks
+and eight review weeks. Two scenarios add three comparison cohorts with no
+rollout. Three carry an aggregate quality input. The real command line
+pipeline analyses every scenario.
 
 ### Scenario results
 
@@ -85,11 +178,17 @@ Source: `data/scenarios/results.json`.
 
 | Scenario | What the data contains | Result | Cycle time change | Directional consistency |
 |---|---|---|---|---|
-| `value_shown` | Usage rises. Cycle time falls after a flat baseline. | Moderate | -9.11% | 0.9583 |
+| `value_shown` | Usage rises. Cycle time falls after a flat baseline. | Moderate | -9.11% | 0.9792 |
 | `no_effect` | Usage rises. Cycle time does not move. | Low | +0.65% | 0.4583 |
-| `pre_existing_trend` | Cycle time was already falling and keeps the same pace. | Low. Baseline trend not exceeded. | -11.05% | 1.0 |
+| `pre_existing_trend` | Cycle time was already falling and keeps the same pace. | Low. Baseline trend not exceeded. | -11.05% | 0.9583 |
+| `step_then_flat` | Cycle time steps down at rollout and then holds level. | Moderate | -12.08% | 1.0 |
+| `fading_step` | Cycle time steps down at rollout, then climbs back to its starting level. | Low. Review trend flat or unfavourable. | -7.6% | 0.8542 |
+| `mixed_cohort_levels` | Cohorts start between 30 and 70 hours. Every cohort improves. | Moderate | -15.38% | 1.0 |
 | `sparse_evidence` | 42% of review observations are missing and volumes are thin. | Insufficient. Comparative metrics suppressed. | Not reported | Not reported |
 | `undersized_cohort` | One cohort holds nine people. | Refused with exit code 2. No evidence pack written. | Not reported | Not reported |
+| `quality_held_with_comparison` | The `value_shown` adopter rows. Rework rate 8.83% then 7.83%. Comparison cohorts change by -0.33%. | High | -9.11% | 0.9792 |
+| `quality_worsened` | The `value_shown` adopter rows. Rework rate 9.73% then 15.2%, beyond the 3 point tolerance. | Low. Quality worsened. | -9.11% | 0.9792 |
+| `comparison_shares_improvement` | The `value_shown` adopter rows. Rework rate holds. Comparison cohorts change by -12.87% with no rise in usage. | Moderate. High withheld. | -9.11% | 0.9792 |
 
 Every evidence pack produced above passes `verify`.
 
@@ -100,26 +199,55 @@ independent seeds. Source: `data/scenarios/robustness.json`.
 
 | Scenario | Expected outcome | Runs matching | Other outcomes |
 |---|---|---|---|
-| `value_shown` | Moderate | 486 of 500 (97.2%) | Low in 14 |
+| `value_shown` | Moderate | 494 of 500 (98.8%) | Low in 6 |
 | `no_effect` | Low | 500 of 500 | None |
 | `pre_existing_trend` | Low | 489 of 500 (97.8%) | Moderate in 11 |
+| `step_then_flat` | Moderate | 485 of 500 (97.0%) | Low in 15 |
+| `fading_step` | Low | 500 of 500 | None |
+| `mixed_cohort_levels` | Moderate | 453 of 500 (90.6%) | Low in 47 |
 | `sparse_evidence` | Insufficient | 500 of 500 | None |
 | `undersized_cohort` | Refused | 500 of 500 | None |
+| `quality_held_with_comparison` | High | 494 of 500 (98.8%) | Low in 6 |
+| `quality_worsened` | Low | 500 of 500 | None |
+| `comparison_shares_improvement` | Moderate | 493 of 500 (98.6%) | Low in 7. High in none. |
 
 ### Findings
 
 1. The privacy floor and the sufficiency gate held in every run. No undersized
    cohort produced an evidence pack. No sparse dataset produced a comparison.
 2. A null effect was never graded above Low.
-3. A built in 13% effect at full adoption was graded Moderate in 97.2% of runs.
-   Weekly noise pushed the other 2.8% to Low.
+3. A built in 13% effect at full adoption was graded Moderate in 98.8% of runs.
+   Weekly noise pushed the other 1.2% to Low.
 4. A continuing prior trend with no added effect was graded Low in 97.8% of
    runs. It reached Moderate in 2.2%, within the 2.5% rate the tolerance is
    designed for.
-5. **Known limitation.** Directional consistency compares each review
-   observation with one pooled baseline median. Cohorts with very different
-   starting levels can distort it. The scenarios keep cohort levels within 44
-   to 49 hours.
+5. **Limitation resolved in 0.3.0.** Release 0.2.0 compared every review
+   observation with one pooled baseline median. With cohorts starting between
+   30 and 70 hours, every cohort improved and the result still graded Low in
+   500 of 500 runs. Field registry `2.3.0` compares each cohort with its own
+   baseline median. `mixed_cohort_levels` now grades Moderate in 453 of 500
+   runs. The other 47 grade Low for a different reason: the wider spread
+   makes period medians noisier, so a chance downward baseline slope is not
+   always exceeded by more than the tolerance. See
+   [directional consistency](#directional-consistency).
+6. **Limitation resolved in 0.3.0.** A clear step down followed by a level
+   review window graded Low in 257 of 500 runs under release 0.2.0, because
+   any review slope at or above zero counted as unfavourable. Field registry
+   `2.3.0` accepts a flat review slope when review results sit below the
+   projected baseline trend and are not climbing back. `step_then_flat` now
+   grades Moderate in 485 of 500 runs. `fading_step`, where the gain is lost
+   by the end of review, still grades Low in every run. See
+   [review trend rule](#review-trend-rule).
+7. With a quality input that held and comparison cohorts that did not move,
+   the same adopter rows that grade Moderate in `value_shown` graded High in
+   494 of 500 runs. The other 6 are the runs where `value_shown` itself
+   grades Low.
+8. A quality exception rate that rose from about 8% to about 15% graded Low
+   in every run, although cycle time fell by the same amount.
+9. When comparison cohorts improved as much as adopters with no rise in
+   usage, no run reached High. 493 of 500 stayed Moderate. In 1 further run
+   the sampled quality rate rose past the tolerance by chance and the grade
+   fell to Low.
 
 ### Baseline trend projection
 
@@ -139,6 +267,90 @@ Low with reason code `confidence.baseline_trend_not_exceeded`. The test needs
 at least three baseline periods. With fewer, a prior trend cannot be exceeded.
 The result stays descriptive and makes no causal claim.
 
+### Review trend rule
+
+A favourable result can arrive as a step: cycle time drops when the rollout
+starts and then holds. The review slope is then about zero, and noise makes it
+slightly positive in about half of all samples.
+
+| Field in `analysis.association` | Meaning |
+|---|---|
+| `review_cycle_time_slope_hours_per_period` | Least squares slope of the review period medians. |
+| `review_cycle_time_slope_tolerance_hours_per_period` | One sided 97.5% Student t quantile times the standard error of that slope. Null with fewer than three review periods. |
+| `review_cycle_time_trend_rising` | True only when the slope is above the tolerance. With no tolerance, any positive slope counts as rising. |
+
+Reason code `confidence.review_trend_unfavourable` caps the grade at Low when
+the review slope is at or above zero, unless both of these hold:
+
+* `review_beyond_baseline_trend` is true, so review results sit below the
+  projected baseline trend by more than its tolerance.
+* `review_cycle_time_trend_rising` is false, so review results are not
+  climbing back by more than noise.
+
+A negative review slope is treated as before. The template text is unchanged.
+
+### Directional consistency
+
+`directional_consistency` is the share of review observations that fall below
+the baseline median of their own cohort. Each cohort is its own reference, so
+cohorts that start from different levels do not distort the share. A review
+observation equal to its cohort baseline is not favourable. A review
+observation whose cohort has no baseline observation cannot be shown to be
+favourable and counts as not favourable.
+
+The overall cycle time change and the period medians used for the trend
+fields still pool cohorts.
+
+### Quality evidence
+
+A plan may declare one aggregate quality measure, `rework_rate` or
+`defect_rate`, with `maximum_exception_rate_increase`. The quality file then
+becomes a required input. It has one row per period and cohort:
+`period,cohort_id,cohort_size,assessed_items,exception_items`. It keeps the
+cohort floor of ten and accepts rows only for the cohorts under review.
+
+| Field in `analysis.quality` | Meaning |
+|---|---|
+| `baseline_exception_rate`, `review_exception_rate` | Exception items divided by assessed items, pooled over the window. |
+| `exception_rate_change_percentage_points` | Review rate minus baseline rate, in points. |
+| `sufficient` | True when each window meets the plan's coverage ratio and item threshold. |
+| `within_tolerance` | True when the rate rose by no more than the declared tolerance. Null when evidence is not sufficient. |
+
+Quality is a guardrail on the outcome. It is never counted as a benefit.
+
+| Quality evidence | Effect on the grade |
+|---|---|
+| Not declared | Unchanged. The grade cannot exceed Moderate. |
+| Declared, not sufficient | The grade cannot exceed Moderate. |
+| Worsened beyond the tolerance | Low. |
+| Held | A Moderate grade becomes High, unless a moderate confounder is still open or a declared comparison withholds it. |
+
+The quality measure and its definition are the customer's. The pack records
+that as a limitation.
+
+### Comparison cohort
+
+A plan may declare `cohort_roles` with `adopter` and `comparison` cohorts.
+Every cohort in the data must then have a role. The headline analysis covers
+adopter cohorts only. `analysis.comparison` describes the comparison cohorts
+over the same periods.
+
+| Field in `analysis.comparison` | Meaning |
+|---|---|
+| `cycle_time_percent` | Change in the comparison cohorts' median cycle time. |
+| `difference_in_change_percentage_points` | Adopter change minus comparison change. |
+| `review_active_user_rate` | Usage in the comparison cohorts during review. |
+| `sufficient` | True when both windows meet the plan's item threshold. |
+| `adopter_improvement_exceeds_twice_comparison` | True when adopters improved and the comparison cohorts moved less than half as far. |
+
+The comparison is descriptive. Cohorts are declared by the customer, not
+assigned at random, and the pack says so in a limitation. The claim ceiling
+stays "descriptive association only" at every grade, including High.
+
+A comparison can withhold High. It never raises a grade and never lowers
+one. The half share is a fixed design assumption, chosen so that week to week
+noise cannot satisfy it.
+
 ### Calibration
 
 Published studies set the plausible range of two parameters only. No study
@@ -149,6 +361,12 @@ data is reproduced. Source: `data/scenarios/manifest.json`.
 | Favourable effect | 13% lower median cycle time at full review adoption | Brynjolfsson, Li and Raymond (2025), Quarterly Journal of Economics 140(2), report 15% more issues resolved per hour. Converted as 1 - 1/1.15. Cui et al., Management Science, report 26% more completed tasks. The lower figure is used. |
 | Null effect | 0% expected change | METR (2025) measured experienced developers 19% slower with AI tools. Zero sits inside the published range. |
 | Adoption curve | About 25% active at baseline, rising from 55% to 70% in review | Design assumption. No external source. |
+| Step adoption curve | About 25% active at baseline, about 70% from the first review week. Used by `step_then_flat` and `fading_step`. | Design assumption. No external source. |
+| Fading effect | 13% effect in the first review week, falling evenly to 0% by the last. Used by `fading_step`. | Design assumption. No external source. |
+| Mixed cohort levels | Typical cohort medians of 30, 38, 46, 54, 62 and 70 hours. Used by `mixed_cohort_levels`. Other scenarios keep cohorts within 44 to 49 hours. | Design assumption. No external source. |
+| Quality exception rate | 8% of assessed items. `quality_worsened` rises to 15% in review. Declared tolerance is 3 points. Each item is drawn independently. | Design assumption. No external source. |
+| Comparison cohorts | Three further cohorts of 29, 24 and 19 people stay at about 25% active through review. In `comparison_shares_improvement` their cycle time falls by the same 13%. | Design assumption. No external source. |
+| Shared adopter evidence | The three quality scenarios reuse the adopter rows of `value_shown`, so only the quality input and the comparison cohorts differ. | Design assumption. No external source. |
 | Weekly noise | 3% standard deviation on cohort median cycle time | Design assumption. No external source. |
 | Cohort sizes and volumes | 14 to 38 people, about 1.3 completed items per person per week | Design assumption. No external source. |
 
@@ -160,6 +378,8 @@ measure cycle time in these scenarios.
 * The pipeline applies its privacy, sufficiency and grading rules as designed
   under noise and missing data.
 * The pipeline reports a null effect as Low and thin evidence as Insufficient.
+* High is reached only with quality evidence that held. Worsened quality
+  grades Low. A comparison that shares the improvement withholds High.
 * Results reproduce exactly from the seed.
 
 ### What it does not establish
@@ -179,13 +399,13 @@ python -m unittest tests.test_synthetic_scenarios -v
 
 ### Test results
 
-Run on 10 December 2026 with Python 3.13 on Linux:
+Run on 10 December 2026 with Python 3.14 on macOS:
 `python -m unittest discover -s tests`.
 
 | Result | Count |
 |---|---|
-| Tests run | 115 |
-| Passed | 115 |
+| Tests run | 221 |
+| Passed | 221 |
 | Failed | 0 |
 
 ## Repository contents
@@ -194,12 +414,12 @@ Run on 10 December 2026 with Python 3.13 on Linux:
 |---|---|
 | `diffusionledger.py` | Compatibility script/import facade. |
 | `diffusionledger_core` | Reusable deterministic modules, optional adapters and installed resources. |
-| `data` | Contains synthetic aggregate usage and cycle time inputs. |
+| `data` | Contains synthetic aggregate usage and cycle time inputs. `data/quality_comparison` adds a quality input and a comparison cohort. |
 | `data/scenarios` | Seeded synthetic enterprise scenarios, results and robustness counts. |
-| `golden` | Contains the expected evidence pack output. |
+| `golden` | Contains the expected evidence pack output for the demonstration data and for `data/quality_comparison`. |
 | `assets` | Contains the generated project cover image. |
 | `tests` | Contains golden, privacy, retention, and claim tests. |
-| `tools` | Contains the bounded narrator example, the synthetic enterprise generator and the self-contained release builder. |
+| `tools` | Contains the bounded narrator example, the synthetic enterprise generator, the standalone verifier builder, the CFO sample builder and the self-contained release builder. |
 | `AGENTS.md` | Defines data, evidence, model, and browser governance. |
 
 ## Assumptions
@@ -217,7 +437,11 @@ Run on 10 December 2026 with Python 3.13 on Linux:
 * Production data access, pricing and packaging are the next stage. See
   [validation status](#validation-status).
 * No supplied quality measure caps confidence at moderate.
-* High confidence requires validated quality and comparison evidence.
+* High confidence requires a declared quality measure whose exception rate
+  held within the declared tolerance, and no open moderate confounder. A
+  declared comparison cohort must also support it.
+* The quality measure, its definition and the cohort roles are customer
+  declarations. The system checks their arithmetic, not their truth.
 
 ## Setup
 
@@ -292,7 +516,7 @@ reviewing every customer text field under the version `2.0` source model.
 
 Authoritative conclusions, confidence explanations, recommended actions,
 limitations, trend interpretations, and narrative sentences are rendered
-exactly from the finite `2.0` template registry. Each authoritative record binds
+exactly from the finite `2.1` template registry. Each authoritative record binds
 its template ID, exact rendered text, registry version, and
 `system_template` source. Verification recomputes eligibility and exact text,
 not merely hashes.
@@ -324,7 +548,7 @@ The authority metadata states this scope exactly as
 ### Finite field invariant matrix
 
 Contract `2.0` carries only the version and SHA-256 digest of immutable
-field-rule registry `2.2.0`. The registry contains 222 path rules, including
+field-rule registry `2.4.0`. The registry contains 267 path rules, including
 array element patterns and reviewer attestations. Its executable validator
 enforces required, optional, and explicit conditional presence; exact values;
 JSON types; cardinality and uniqueness; enums; inclusive or exclusive numeric

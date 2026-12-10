@@ -29,8 +29,10 @@ def _input_manifest(
     plan_snapshot: bytes,
     usage_rows: Sequence[dict[str, Any]],
     cycle_rows: Sequence[dict[str, Any]],
+    quality_snapshot: bytes | None = None,
+    quality_rows: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    return {
+    manifest = {
         "usage_aggregates": {
             "role": "usage_aggregates",
             "sha256": sha256_bytes(usage_snapshot),
@@ -50,6 +52,14 @@ def _input_manifest(
             "rows": 1,
         },
     }
+    if quality_snapshot is not None and quality_rows is not None:
+        manifest["quality_aggregates"] = {
+            "role": "quality_aggregates",
+            "sha256": sha256_bytes(quality_snapshot),
+            "size_bytes": len(quality_snapshot),
+            "rows": len(quality_rows),
+        }
+    return manifest
 
 
 def _derive_run_id(manifest: dict[str, Any], structured_plan: dict[str, Any]) -> str:
@@ -94,26 +104,38 @@ def _derive_retention(raw_retention_days: int) -> dict[str, Any]:
 def _derive_manifest_row_counts(
     observation_roots: dict[str, list[dict[str, Any]]]
 ) -> dict[str, int]:
-    return {
+    counts = {
         "usage_aggregates": len(observation_roots["usage"]),
         "cycle_time_aggregates": len(observation_roots["cycle_time"]),
         "baseline_plan": 1,
     }
+    if "quality" in observation_roots:
+        counts["quality_aggregates"] = len(observation_roots["quality"])
+    return counts
 
 
 def _derive_analysis_observation_counts(analysis: dict[str, Any]) -> dict[str, int]:
     coverage = analysis["coverage"]
-    return {
+    comparison = analysis["comparison"]
+    quality = analysis["quality"]
+    counts = {
         "usage_aggregates": (
             coverage["baseline"]["usage_observations"]
             + coverage["review"]["usage_observations"]
+            + (comparison["usage_observations"] if comparison else 0)
         ),
         "cycle_time_aggregates": (
             coverage["baseline"]["cycle_time_observations"]
             + coverage["review"]["cycle_time_observations"]
+            + (comparison["cycle_time_observations"] if comparison else 0)
         ),
         "baseline_plan": 1,
     }
+    if quality is not None:
+        counts["quality_aggregates"] = (
+            quality["baseline_observations"] + quality["review_observations"]
+        )
+    return counts
 
 
 def _manifest_rows_match_analysis(
@@ -123,10 +145,14 @@ def _manifest_rows_match_analysis(
 ) -> bool:
     expected = _derive_manifest_row_counts(observation_roots)
     analysis_counts = _derive_analysis_observation_counts(analysis)
-    return all(
-        manifest[role]["rows"] == row_count
-        for role, row_count in expected.items()
-    ) and expected == analysis_counts
+    return (
+        set(manifest) == set(expected)
+        and all(
+            manifest[role]["rows"] == row_count
+            for role, row_count in expected.items()
+        )
+        and expected == analysis_counts
+    )
 
 
 def _analysis_plan_from_structured(structured: dict[str, Any]) -> dict[str, Any]:
@@ -137,7 +163,12 @@ def _analysis_plan_from_structured(structured: dict[str, Any]) -> dict[str, Any]
         "known_confounders": copy.deepcopy(structured["known_confounders"]),
         "quality_guardrail": {
             "available": structured["quality_guardrail_available"],
+            "measure": structured["quality_guardrail_measure"],
+            "maximum_exception_rate_increase": structured[
+                "quality_guardrail_maximum_exception_rate_increase"
+            ],
         },
+        "cohort_roles": copy.deepcopy(structured["cohort_roles"]),
     }
 
 
@@ -151,6 +182,7 @@ def _derive_analysis_from_roots(
                 observation_roots["usage"],
                 observation_roots["cycle_time"],
                 _analysis_plan_from_structured(structured),
+                observation_roots.get("quality"),
             )
         )
     )

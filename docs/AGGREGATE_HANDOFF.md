@@ -1,7 +1,8 @@
 # Aggregate handoff specification
 
-Contract: `aggregate_handoff.v1`. Design version: 1.0.0.
+Contract: `aggregate_handoff.v1`. Design version: 1.1.0.
 Status: implemented for approved synthetic fixtures in package release 0.1.0.
+Design version 1.1.0 adds the producer registry. Bundles written under 1.0.0 are unchanged and still valid.
 The independent producer and consumer use identical vendored protocol code.
 See [installation](INSTALLATION.md) and [module handover](MODULES.md).
 
@@ -40,6 +41,36 @@ The existing optimizer fixture has four task events. It is not enough to
 establish cohort membership or outcome evidence. Add a separate approved
 aggregate demo fixture rather than reinterpret those events.
 
+## Producer registry
+
+A consumer accepts a bundle only from a producer its own installed fixture
+catalog registers. The registry is data in that catalog, not a name written
+into the protocol code, so a package can approve further producers without
+changing the shared codec.
+
+| Catalog version | Registered producers | Fixture record fields |
+| --- | --- | --- |
+| `fixture_catalog.v1` | Only the default producer `asterward-relay`, with all four artifact roles. | `id`, `producer_version`, `artifacts`. |
+| `fixture_catalog.v2` | Every entry of `producers`. Each entry has exactly `id` and `roles`. | `id`, `producer_id`, `producer_version`, `artifacts`. |
+
+A producer identifier is 1 to 64 lower case letters, digits and hyphens. It
+names a product or an export format. It is never a hostname, a tenant or a
+person. Identifiers are unique within a catalog.
+
+Every producer profile supplies the `usage`, `cycle_time` and `plan` roles.
+The `cost_context` role is optional and belongs only to a producer that has an
+accounting channel of its own. A profile cannot add any other role.
+
+A fixture belongs to exactly one producer and one producer version. A producer
+cannot publish or present another producer's fixture, even when every artifact
+byte is the same.
+
+Registration does not widen what may be sent. Every producer is held to the
+same synthetic classification, approved fixture bytes, cohort floor and
+aggregate columns. A producer that converts another system's export must not
+derive `cohort_size` or `active_users` from activity counts, and must stop
+when the export is at person level.
+
 ## Bundle layout
 
 The bundle is a directory with a fixed set of system assigned filenames.
@@ -51,7 +82,11 @@ No archive extraction is required in the first implementation.
 | `usage` | `cohort_usage.csv` | Exact existing ledger usage columns. |
 | `cycle_time` | `cycle_time.csv` | Independently supplied outcome columns. |
 | `plan` | `baseline_plan.json` | Existing plan schema 2.0. |
-| `cost_context` | `cost_summary.json` | Bounded, non authoritative optimizer accounting context. |
+| `cost_context` | `cost_summary.json` | Bounded, non authoritative optimizer accounting context. Present only when the producer profile declares this role. |
+
+The directory holds the manifest and exactly the files of the roles the
+producer profile declares. A cost context file from a producer whose profile
+has no such role is an unexpected entry.
 
 Reject missing or unexpected entries, symbolic links and alternate filenames.
 The manifest contains logical roles, never customer controlled file paths.
@@ -64,8 +99,8 @@ Resolve each role from the code owned filename map.
 | `schema_version` | Exact string `aggregate_handoff.v1`. |
 | `data_classification` | Exact string `synthetic` in this first profile. |
 | `fixture_id` | Identifier in the installed, approved fixture catalog. |
-| `producer` | Exactly `id` and `version`. ID is `asterward-relay`; version is a bounded package version string. No hostname or username. |
-| `artifacts` | Exactly `usage`, `cycle_time`, `plan` and `cost_context`. |
+| `producer` | Exactly `id` and `version`. ID is an identifier in the consumer's [producer registry](#producer-registry); version is a bounded package version string. No hostname or username. |
+| `artifacts` | Exactly the roles of the producer profile: `usage`, `cycle_time` and `plan`, plus `cost_context` when the profile declares it. |
 | Artifact `sha256` | SHA-256 of exact artifact bytes. |
 | Artifact `size_bytes` | Exact nonnegative byte count, within role bounds. |
 | Artifact `rows` | Required for CSV roles; exact parsed row count. Absent otherwise. |
@@ -171,7 +206,7 @@ validate these fields, bounds and exact artifact bytes.
 3. Produce normalized usage and cost context from those inputs.
 4. Accept the independent outcome fixture and declared plan without manufacturing
    either from the optimizer's cost result.
-5. Validate all four artifacts against the handoff and existing ledger contracts.
+5. Validate every artifact of the producer profile against the handoff and existing ledger contracts.
 6. Write into a new staging directory, compute exact hashes and validate the
    complete manifest.
 7. Publish the complete directory only after all checks succeed.
@@ -182,11 +217,14 @@ partial bundle or old success indication.
 
 ## Consumer algorithm
 
-1. Validate version, entry names, sizes, nesting bounds, duplicate keys,
-   classification and approved fixture provenance before invoking the ledger.
+1. Validate version, the registered producer, entry names, sizes, nesting
+   bounds, duplicate keys, classification and approved fixture provenance
+   before invoking the ledger.
 2. Read bounded immutable byte snapshots of every artifact. Validate hashes and
    row counts against those exact snapshots.
-3. Validate cost context separately. Do not treat it as authoritative ledger text.
+3. Validate cost context separately when the producer profile includes it.
+   Do not treat it as authoritative ledger text. Report its absence plainly
+   for a profile without one. Do not create an empty or zero cost context.
 4. Invoke the same ledger input/privacy/plan and evidence pipeline used by its
    normal command. The bytes analysed must be the bytes whose hashes passed.
 5. Preserve the current input manifest roles and pack schema. Do not insert
@@ -203,6 +241,7 @@ an explicitly controlled local snapshot boundary.
 | Error family | Visible result |
 | --- | --- |
 | Unsupported version or role | Refuse with the expected contract and role. |
+| Unregistered producer, or a producer presenting another producer's fixture | Refuse import and export. Registration is the installed catalog's decision, not the manifest's. |
 | Unapproved fixture or classification | Refuse export/import. A label is not permission. |
 | Hash, size or row mismatch | Refuse before evidence generation. |
 | Privacy violation | Preserve the ledger privacy refusal. No model request or pack. |
@@ -228,6 +267,8 @@ independent successful screenshots.
 | BRIDGE-08 | Show partial or unknown cost scope honestly. No fabricated savings or causal claim. |
 | BRIDGE-09 | Reject session identifiers and prompt content in exported context. |
 | BRIDGE-10 | Keep the mirrored specification and supported contract versions identical across release artifacts. |
+| BRIDGE-11 | Consume a bundle from a second registered producer and obtain the same evidence pack as the normal input path for identical bytes. |
+| BRIDGE-12 | Reject an unregistered producer, a producer presenting another producer's fixture, and a bundle whose files differ from its producer's roles. |
 
 This is a joint contract, not a third shared runtime package. Introduce a shared
 library only after duplicated implementation demonstrates a real maintenance

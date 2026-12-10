@@ -1,0 +1,17 @@
+period,cohort_id,cohort_size,assessed_items,exception_items
+2026-W23,case_ops_alpha,24,30,3
+2026-W23,case_ops_beta,18,22,2
+2026-W24,case_ops_alpha,24,32,3
+2026-W24,case_ops_beta,18,23,3
+2026-W25,case_ops_alpha,24,34,4
+2026-W25,case_ops_beta,18,24,2
+2026-W26,case_ops_alpha,24,36,4
+2026-W26,case_ops_beta,18,25,3
+2026-W27,case_ops_alpha,24,38,3
+2026-W27,case_ops_beta,18,27,2
+2026-W28,case_ops_alpha,24,40,4
+2026-W28,case_ops_beta,18,29,3
+2026-W29,case_ops_alpha,24,42,4
+2026-W29,case_ops_beta,18,31,3
+2026-W30,case_ops_alpha,24,44,4
+2026-W30,case_ops_beta,18,33,3

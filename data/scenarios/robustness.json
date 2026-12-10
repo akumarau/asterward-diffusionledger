@@ -1,8 +1,19 @@
 {
   "data_classification": "synthetic",
-  "generator_version": "1.0.0",
+  "generator_version": "1.2.0",
   "runs_per_scenario": 500,
   "scenarios": {
+    "comparison_shares_improvement": {
+      "Low": 7,
+      "Moderate": 493
+    },
+    "fading_step": {
+      "Low": 500
+    },
+    "mixed_cohort_levels": {
+      "Low": 47,
+      "Moderate": 453
+    },
     "no_effect": {
       "Low": 500
     },
@@ -10,15 +21,26 @@
       "Low": 489,
       "Moderate": 11
     },
+    "quality_held_with_comparison": {
+      "High": 494,
+      "Low": 6
+    },
+    "quality_worsened": {
+      "Low": 500
+    },
     "sparse_evidence": {
       "Insufficient": 500
+    },
+    "step_then_flat": {
+      "Low": 15,
+      "Moderate": 485
     },
     "undersized_cohort": {
       "Refused": 500
     },
     "value_shown": {
-      "Low": 14,
-      "Moderate": 486
+      "Low": 6,
+      "Moderate": 494
     }
   },
   "schema_version": "synthetic_scenario_robustness.v1",
