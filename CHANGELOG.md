@@ -1,6 +1,6 @@
 # Asterward Diffusion Ledger changelog
 
-## 2026-12-10: Synthetic enterprise validation and baseline trend projection
+## 0.2.0: Synthetic enterprise validation and baseline trend projection (2026-12-10)
 
 ### Added
 

@@ -11,7 +11,7 @@ leaves every decision with a human reviewer.
 
 Background article: [Your AI dashboard shows activity. Your CFO wants evidence.](https://www.linkedin.com/pulse/your-ai-dashboard-shows-activity-cfo-wants-evidence-anupam-kumar-ia0xe/)
 
-> **Status:** reference implementation, release 0.1.0. Tested thoroughly and
+> **Status:** reference implementation, release 0.2.0. Tested thoroughly and
 > validated on calibrated synthetic enterprise data. Production pilots with
 > design partners are the next stage. See [validation status](#validation-status).
 > Demonstrations on request: contact@asterward.com.au

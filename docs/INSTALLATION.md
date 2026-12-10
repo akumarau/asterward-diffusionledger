@@ -1,6 +1,6 @@
 # Install and run the agent packages
 
-Release: 0.1.0. Target: Python 3.11 or newer.
+Release: 0.2.0. Target: Python 3.11 or newer.
 Verified target: Windows with Python 3.12. Other platforms are not yet verified.
 
 The deterministic runtimes use the Python standard library. Neither package
@@ -45,7 +45,7 @@ python -m venv .demo-env
 For Asterward Diffusion Ledger, substitute:
 
 ```powershell
-.\.demo-env\Scripts\python.exe -I -m pip install --disable-pip-version-check --no-index --no-deps .\diffusionledger-0.1.0-py3-none-any.whl
+.\.demo-env\Scripts\python.exe -I -m pip install --disable-pip-version-check --no-index --no-deps .\diffusionledger-0.2.0-py3-none-any.whl
 .\.demo-env\Scripts\python.exe -I -m diffusionledger_core demo --output .\ledger-demo
 ```
 

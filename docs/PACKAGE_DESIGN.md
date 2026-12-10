@@ -2,7 +2,7 @@
 
 Design version: 1.0.0. Date: 2026-10-08.
 
-Status: implemented prototype 0.1.0. See [module handover](MODULES.md) for the
+Status: implemented reference release 0.2.0. See [module handover](MODULES.md) for the
 actual extracted boundaries and [installation](INSTALLATION.md) for artifacts.
 Evidence contract and model authority are unchanged.
 
