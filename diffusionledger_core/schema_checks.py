@@ -523,6 +523,10 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
         "baseline_cycle_time_slope_hours_per_period",
         "review_cycle_time_slope_hours_per_period",
         "slope_change_hours_per_period",
+        "projected_review_cycle_time_hours",
+        "review_deviation_from_projection_hours",
+        "projection_tolerance_hours",
+        "review_beyond_baseline_trend",
         "pre_existing_favourable_cycle_time_trend",
         "interpretation",
     }
@@ -582,7 +586,18 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
                     "baseline_cycle_time_slope_hours_per_period",
                     "review_cycle_time_slope_hours_per_period",
                     "slope_change_hours_per_period",
+                    "projected_review_cycle_time_hours",
+                    "review_deviation_from_projection_hours",
                 )
+            )
+            or not _optional_canonical_decimal(
+                association["projection_tolerance_hours"],
+                RATIO_DECIMAL_PLACES,
+                0.0,
+            )
+            or not isinstance(
+                association["review_beyond_baseline_trend"],
+                bool,
             )
             or not isinstance(
                 association["pre_existing_favourable_cycle_time_trend"],
@@ -619,6 +634,23 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
             else None
         )
         if slope_change != expected_slope_change:
+            return False
+        projection_fields = (
+            association["projected_review_cycle_time_hours"],
+            association["review_deviation_from_projection_hours"],
+            association["projection_tolerance_hours"],
+        )
+        if any(field is None for field in projection_fields) != all(
+            field is None for field in projection_fields
+        ):
+            return False
+        deviation = association["review_deviation_from_projection_hours"]
+        tolerance = association["projection_tolerance_hours"]
+        if association["review_beyond_baseline_trend"] != (
+            deviation is not None
+            and tolerance is not None
+            and deviation < -tolerance
+        ):
             return False
         if association["pre_existing_favourable_cycle_time_trend"] != (
             baseline_slope is not None and baseline_slope < 0

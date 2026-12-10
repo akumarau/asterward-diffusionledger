@@ -12,9 +12,9 @@ sys.path.insert(0, str(ROOT))
 import diffusionledger as ledger  # noqa: E402
 
 
-GENERATED_PATH_COUNT = 521
-ATTESTED_PATH_COUNT = 529
-FIELD_RULE_COUNT = 218
+GENERATED_PATH_COUNT = 525
+ATTESTED_PATH_COUNT = 533
+FIELD_RULE_COUNT = 222
 INVARIANT_RULE_COUNT = 10
 SYSTEM_OWNED_AUTHORITIES = {
     "system_derived",
@@ -229,7 +229,7 @@ class FieldRuleMatrixTests(unittest.TestCase):
             for forged in attest_probes.values():
                 _assert_attest_refuses(self, forged, path)
         self.assertEqual([], accepted, f"system-owned mutations accepted: {accepted}")
-        self.assertEqual(193, len(rejected))
+        self.assertEqual(197, len(rejected))
 
     def test_mutation_operator_classes_are_deterministic_and_rejected(self) -> None:
         cases = {

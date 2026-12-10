@@ -30,7 +30,7 @@ from .jsonio import (
 )
 
 
-FIELD_RULE_REGISTRY_VERSION = "2.1.1"
+FIELD_RULE_REGISTRY_VERSION = "2.2.0"
 
 
 _OBJECT_FIELD_PATTERNS = """
@@ -174,6 +174,10 @@ evidence.analysis.association.directional_consistency
 evidence.analysis.association.baseline_cycle_time_slope_hours_per_period
 evidence.analysis.association.review_cycle_time_slope_hours_per_period
 evidence.analysis.association.slope_change_hours_per_period
+evidence.analysis.association.projected_review_cycle_time_hours
+evidence.analysis.association.review_deviation_from_projection_hours
+evidence.analysis.association.projection_tolerance_hours
+evidence.analysis.association.review_beyond_baseline_trend
 evidence.analysis.association.pre_existing_favourable_cycle_time_trend
 evidence.analysis.association.interpretation_code
 evidence.analysis.confidence.grade
@@ -271,6 +275,7 @@ _BOOLEAN_FIELD_PATTERNS = {
             ".correlation_used_for_confidence",
             ".exploratory_threshold_met",
             ".pre_existing_favourable_cycle_time_trend",
+            ".review_beyond_baseline_trend",
             ".comparative_metrics_suppressed",
             ".within_two_percent",
             ".verified_by_system",
@@ -331,6 +336,10 @@ _NULLABLE_FIELD_PATTERNS = {
     "evidence.analysis.association.baseline_cycle_time_slope_hours_per_period",
     "evidence.analysis.association.review_cycle_time_slope_hours_per_period",
     "evidence.analysis.association.slope_change_hours_per_period",
+    "evidence.analysis.association.projected_review_cycle_time_hours",
+    "evidence.analysis.association.review_deviation_from_projection_hours",
+    "evidence.analysis.association.projection_tolerance_hours",
+    "evidence.analysis.association.review_beyond_baseline_trend",
     "evidence.analysis.association.pre_existing_favourable_cycle_time_trend",
     "evidence.financial_values.exchange_rate",
     "evidence.financial_values.currency_consistency",

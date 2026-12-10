@@ -44,7 +44,7 @@ Extraction preserved the final active bindings, shared derivations and registry
 initializers. Do not restore an earlier shadowed definition from history by name.
 
 Preserve plan and pack schema `2.0`, template registry `2.0` and field registry
-`2.1.1`. Do not bump an evidence version merely because files move.
+`2.2.0`. Do not bump an evidence version merely because files move.
 
 Generation and verification must share canonical derivation helpers. Replacing
 exact checks with a digest check or free text model review is not a refactor.

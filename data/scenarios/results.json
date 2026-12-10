@@ -1,0 +1,98 @@
+{
+  "data_classification": "synthetic",
+  "generator_version": "1.0.0",
+  "scenarios": {
+    "no_effect": {
+      "changes": {
+        "active_user_rate_percent": 156.92,
+        "active_user_rate_percentage_points": 38.43,
+        "cycle_time_percent": 0.65
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 0.4583,
+      "exit_code": 0,
+      "grade": "Low",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_not_favourable",
+        "confidence.consistency_failed",
+        "confidence.review_trend_unfavourable",
+        "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.investigate_before_expansion",
+      "verify_exit_code": 0
+    },
+    "pre_existing_trend": {
+      "changes": {
+        "active_user_rate_percent": 150.85,
+        "active_user_rate_percentage_points": 37.08,
+        "cycle_time_percent": -11.05
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 1.0,
+      "exit_code": 0,
+      "grade": "Low",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.baseline_trend_not_exceeded",
+        "confidence.preexisting_trend",
+        "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.investigate_before_expansion",
+      "verify_exit_code": 0
+    },
+    "sparse_evidence": {
+      "changes": {
+        "active_user_rate_percent": null,
+        "active_user_rate_percentage_points": null,
+        "cycle_time_percent": null
+      },
+      "comparative_metrics_suppressed": true,
+      "coverage_review_paired_ratio": 0.5833,
+      "directional_consistency": null,
+      "exit_code": 0,
+      "grade": "Insufficient",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.coverage_failed",
+        "confidence.items_failed"
+      ],
+      "recommended_action_id": "action.pause_for_evidence",
+      "verify_exit_code": 0
+    },
+    "undersized_cohort": {
+      "evidence_pack_written": false,
+      "exit_code": 2,
+      "outcome": "refused"
+    },
+    "value_shown": {
+      "changes": {
+        "active_user_rate_percent": 152.56,
+        "active_user_rate_percentage_points": 37.5,
+        "cycle_time_percent": -9.11
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 0.9583,
+      "exit_code": 0,
+      "grade": "Moderate",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.require_quality",
+      "verify_exit_code": 0
+    }
+  },
+  "schema_version": "synthetic_scenario_results.v1",
+  "seed": 20261210
+}

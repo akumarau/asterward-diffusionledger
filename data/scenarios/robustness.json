@@ -1,0 +1,26 @@
+{
+  "data_classification": "synthetic",
+  "generator_version": "1.0.0",
+  "runs_per_scenario": 500,
+  "scenarios": {
+    "no_effect": {
+      "Low": 500
+    },
+    "pre_existing_trend": {
+      "Low": 489,
+      "Moderate": 11
+    },
+    "sparse_evidence": {
+      "Insufficient": 500
+    },
+    "undersized_cohort": {
+      "Refused": 500
+    },
+    "value_shown": {
+      "Low": 14,
+      "Moderate": 486
+    }
+  },
+  "schema_version": "synthetic_scenario_robustness.v1",
+  "seed": 20261210
+}

@@ -39,7 +39,7 @@ The editable [component](diagrams/package-architecture.excalidraw),
 | `finance` | Customer source amounts and canonical conversions/validation. | Preserve source metadata. No circular or both-derived values. |
 | `templates` | Eligible finite wording, customer context projection and coded statements. | Arbitrary text cannot become system authority. |
 | `derivations` | Run IDs, manifests, status, observation and analysis recomputation helpers. | Generation and verification share exact derivations. |
-| `field_registry` | Code owned field rules and registry validation; `get_field_rule_registry`, path resolution/coverage. | Registry 2.1.1, exact emitted path coverage and immutable metadata. |
+| `field_registry` | Code owned field rules and registry validation; `get_field_rule_registry`, path resolution/coverage. | Registry 2.2.0, exact emitted path coverage and immutable metadata. |
 | `field_rules` | `validate_pack_against_registry`, controlled coverage mutations. | Required presence, exact types/bounds/precision and named cross field invariants. |
 | `validation` | Shared precise object, number, date and safe identifier predicates. | One definition per primitive invariant. |
 | `schema_checks` | Structured field and evidence root checks used by integrity. | Derived/source/context separation and exact eligibility. |

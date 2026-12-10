@@ -1,5 +1,28 @@
 # Asterward Diffusion Ledger changelog
 
+## 2026-12-10: Synthetic enterprise validation and baseline trend projection
+
+### Added
+
+- Five seeded synthetic enterprise scenarios in `data/scenarios`, with a
+  generator, a pipeline runner and a 500 seed robustness sweep in
+  `tools/synthetic_enterprise.py`.
+- Baseline trend projection. When cycle time was already improving, review
+  results must fall below the projected baseline trend by more than a one
+  sided 97.5% Student t tolerance.
+- Four `analysis.association` fields that record the projection, the
+  deviation, the tolerance and the verdict.
+- README sections for validation status, scenario results, robustness,
+  calibration and test results.
+
+### Changed
+
+- Field registry is now `2.2.0` with 222 path rules. Plan and pack schema stay
+  `2.0`. Packs written under registry `2.1.1` no longer verify.
+- Unix line endings are pinned for `data` and `golden`, so input digests match
+  on every platform. The golden output is regenerated to match.
+- All 115 tests pass.
+
 ## 0.1.0: First public release (2026-12)
 
 ### Added
