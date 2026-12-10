@@ -1,6 +1,6 @@
 # Asterward Diffusion Ledger implementation handover
 
-Implementation: 0.4.0. Python namespace: `diffusionledger_core`.
+Implementation: 0.5.0. Python namespace: `diffusionledger_core`.
 
 The former single implementation is separated into domain modules.
 `diffusionledger.py` remains a compatibility script/import facade.
@@ -39,7 +39,7 @@ The editable [component](diagrams/package-architecture.excalidraw),
 | `finance` | Customer source amounts and canonical conversions/validation. | Preserve source metadata. No circular or both-derived values. |
 | `templates` | Eligible finite wording, customer context projection and coded statements. | Arbitrary text cannot become system authority. |
 | `derivations` | Run IDs, manifests, status, observation and analysis recomputation helpers. | Generation and verification share exact derivations. |
-| `field_registry` | Code owned field rules and registry validation; `get_field_rule_registry`, path resolution/coverage. | Registry 2.4.0, exact emitted path coverage and immutable metadata. The quality observation root is the one optional path. |
+| `field_registry` | Code owned field rules and registry validation; `get_field_rule_registry`, path resolution/coverage. | Registry 2.5.0, exact emitted path coverage and immutable metadata. The quality observation root is the one optional path. |
 | `field_rules` | `validate_pack_against_registry`, controlled coverage mutations. | Required presence, exact types/bounds/precision and named cross field invariants. |
 | `validation` | Shared precise object, number, date and safe identifier predicates. | One definition per primitive invariant. |
 | `schema_checks` | Structured field and evidence root checks used by integrity. | Derived/source/context separation and exact eligibility. |
@@ -54,9 +54,10 @@ The editable [component](diagrams/package-architecture.excalidraw),
 | `handoff_protocol` | Validate the shared aggregate contract/catalog and immutable snapshots. `producer_registry` reads the approved producers from the catalog. | Roles fixed per registered producer, exact bytes, privacy/count/size bounds and no path aliases. |
 | `handoff` | `analyse_handoff` consumes those snapshots and emits a separate cost sidecar when the producer supplies one. `export_adapter_handoff` publishes an adapter's approved synthetic sample. | Cost context does not affect confidence, financial roots or authoritative evidence. |
 | `intake` | `convert_usage_export` and `parse_intake_map`: vendor export adapters that write the five column usage aggregate. See [intake adapters](INTAKE_ADAPTERS.md). | Population is declared or counted from licensed rows, never inferred from activity. Per-user and identifiable exports are privacy refusals. Vendor field names stay in this module. |
+| `export_inspector` | `inspect_export` and `render_structure_report`: the structure of a real export as names, value kinds, date formats and counts. See [intake adapters](INTAKE_ADAPTERS.md). | No value, date, number from the data or person key reaches the report. Names that read as data are withheld. Not an evidence input. |
 | `model_adapter` | Explicit command/HTTPS model transport. | No fixed model, tool authority, redirect of credentials or automatic retry. |
 | `demo` | `run_demo` executes valid evidence, privacy refusal and a synthetic review. | This declared demo decision is not an actual reviewer approval. |
-| `cli` | `analyse`, `attest`, `verify`, `analyse-handoff`, `convert-usage`, `export-handoff`, `demo`. | Visible governed errors and explicit model input consent. |
+| `cli` | `analyse`, `attest`, `verify`, `analyse-handoff`, `convert-usage`, `inspect-export`, `export-handoff`, `demo`. | Visible governed errors and explicit model input consent. |
 | `api` | Documented public exports and bounded legacy attribute lookup. | Private monkeypatches belong to owning modules, not the facade. |
 | `causal` | Preserved bounded legacy lexical helpers. | Compatibility only. Never claim universal causal detection over arbitrary English. |
 

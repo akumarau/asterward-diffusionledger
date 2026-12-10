@@ -114,6 +114,55 @@ def _period_cycle_medians(
     return values
 
 
+def _own_baseline_relative(
+    baseline_rows: Sequence[dict[str, Any]],
+    review_rows: Sequence[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Restate cycle time relative to each cohort's own baseline, in hours.
+
+    The trend statistics fit a line through one value per period. A period
+    median of raw cohort values mixes the cohorts' different starting levels
+    into that line as noise, which hides real change when cohorts are few.
+    Each observation is therefore divided by its own cohort's mean baseline
+    cycle time and multiplied by the pooled baseline median, so every cohort
+    is centred on the same level and the result stays in hours.
+
+    The period value is still the median across cohorts, so one unusual
+    cohort week cannot move it. A cohort with no baseline observation has no
+    level of its own and is left out of the trend statistics.
+    """
+    if not baseline_rows:
+        return [], []
+    cohort_values: dict[str, list[float]] = {}
+    for row in baseline_rows:
+        cohort_values.setdefault(row["cohort_id"], []).append(
+            row["median_cycle_time_hours"]
+        )
+    cohort_levels = {
+        cohort_id: statistics.fmean(values)
+        for cohort_id, values in cohort_values.items()
+    }
+    pooled_level = float(
+        statistics.median(
+            row["median_cycle_time_hours"] for row in baseline_rows
+        )
+    )
+
+    def restate(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [
+            {
+                "period": row["period"],
+                "median_cycle_time_hours": row["median_cycle_time_hours"]
+                / cohort_levels[row["cohort_id"]]
+                * pooled_level,
+            }
+            for row in rows
+            if cohort_levels.get(row["cohort_id"], 0.0) > 0.0
+        ]
+
+    return restate(baseline_rows), restate(review_rows)
+
+
 def _linear_slope(values: Sequence[float]) -> float | None:
     if len(values) < 2:
         return None
@@ -840,12 +889,16 @@ def analyse_evidence(
     )
     correlation = _pearson_correlation(pairs)
     consistency = _directional_consistency(review_cycle, baseline_cycle)
-    baseline_cycle_values = _period_cycle_medians(
+    trend_baseline, trend_review = _own_baseline_relative(
         baseline_cycle,
+        review_cycle,
+    )
+    baseline_cycle_values = _period_cycle_medians(
+        trend_baseline,
         plan["baseline_periods"],
     )
     review_cycle_values = _period_cycle_medians(
-        review_cycle,
+        trend_review,
         plan["review_periods"],
     )
     baseline_slope = _linear_slope(baseline_cycle_values)
@@ -858,9 +911,9 @@ def analyse_evidence(
     )
 
     projection = _baseline_trend_projection(
-        _indexed_period_medians(baseline_cycle, plan["baseline_periods"]),
+        _indexed_period_medians(trend_baseline, plan["baseline_periods"]),
         _indexed_period_medians(
-            review_cycle,
+            trend_review,
             plan["review_periods"],
             len(plan["baseline_periods"]),
         ),

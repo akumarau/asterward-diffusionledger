@@ -1,4 +1,4 @@
-"""Quality evidence channel and comparison cohort (field registry 2.4.0)."""
+"""Quality evidence channel and comparison cohort (added in field registry 2.4.0)."""
 
 import contextlib
 import copy
@@ -535,7 +535,7 @@ class EvidencePackTests(unittest.TestCase):
         )
         self.assertEqual(expected, self.pack)
         self.assertEqual("2.0", self.pack["schema_version"])
-        self.assertEqual("2.4.0", self.evidence["field_rule_registry"]["version"])
+        self.assertEqual("2.5.0", self.evidence["field_rule_registry"]["version"])
         self.assertTrue(ledger.verify_pack_integrity(self.pack)["overall_valid"])
 
     def test_pack_records_the_quality_input_and_grades_high(self) -> None:

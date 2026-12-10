@@ -1,6 +1,6 @@
 # Install and run the agent packages
 
-Release: 0.4.0. Target: Python 3.11 or newer.
+Release: 0.5.0. Target: Python 3.11 or newer.
 Verified target: Windows with Python 3.12. Other platforms are not yet verified.
 
 The deterministic runtimes use the Python standard library. Neither package
@@ -45,7 +45,7 @@ python -m venv .demo-env
 For Asterward Diffusion Ledger, substitute:
 
 ```powershell
-.\.demo-env\Scripts\python.exe -I -m pip install --disable-pip-version-check --no-index --no-deps .\diffusionledger-0.4.0-py3-none-any.whl
+.\.demo-env\Scripts\python.exe -I -m pip install --disable-pip-version-check --no-index --no-deps .\diffusionledger-0.5.0-py3-none-any.whl
 .\.demo-env\Scripts\python.exe -I -m diffusionledger_core demo --output .\ledger-demo
 ```
 
@@ -60,14 +60,14 @@ Installed console commands are also available under the environment's
 ## Standalone verifier
 
 An auditor does not need to install the package to check an evidence pack.
-`diffusionledger-verify-0.4.0.pyz` is one file. It needs Python 3.11 or newer
+`diffusionledger-verify-0.5.0.pyz` is one file. It needs Python 3.11 or newer
 and nothing else.
 
 ```powershell
-python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.json
-python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.json --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json
-python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.json --quality .\quality.csv
-python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.json --json
+python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json
+python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --usage .\usage.csv --cycle-time .\cycle_time.csv --plan .\plan.json
+python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --quality .\quality.csv
+python -I .\diffusionledger-verify-0.5.0.pyz .\evidence_pack.json --json
 ```
 
 | Property | Detail |
@@ -80,7 +80,7 @@ python -I .\diffusionledger-verify-0.4.0.pyz .\evidence_pack.json --json
 | Behaviour | Reads files and writes to standard output. No model, process or network use. |
 
 Build it from a checkout with `python tools/build_verifier.py`. It writes
-`dist/diffusionledger-verify-0.4.0.pyz` and prints its SHA-256. The build is
+`dist/diffusionledger-verify-0.5.0.pyz` and prints its SHA-256. The build is
 byte for byte reproducible from the same source, so two parties can build it
 and compare digests. The digest is a checksum record, not a publisher
 signature.

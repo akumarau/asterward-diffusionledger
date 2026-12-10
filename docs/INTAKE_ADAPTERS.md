@@ -58,6 +58,53 @@ diffusionledger convert-usage --producer usage-dashboard-export --export .\data\
 Both synthetic exports convert to the bundled synthetic usage aggregate byte
 for byte. `tests/test_intake.py` holds that as a test.
 
+## Check a real export before converting it
+
+The adapters have run on synthetic exports only. `inspect-export` shows
+whether a real export has the shape they expect, without showing any of its
+content. Run it on the machine that holds the export.
+
+```powershell
+diffusionledger inspect-export --export .\real-export.csv
+diffusionledger inspect-export --export .\real-export.json --output .\structure.json
+```
+
+The report holds:
+
+- The layout: size, encoding, line endings, delimiter, row and column counts.
+- Each column name or JSON path.
+- The kinds of value found under each: whole number, decimal, text, a named
+  date format, email address, GUID or empty, with a count of each.
+- For dates: whether month or day comes first, how many distinct dates there
+  are, their spacing and the weekdays they fall on.
+- The number of distinct values and the shortest and longest text length.
+- A fit list for the matching adapter, marked `ok`, `note` or `problem`.
+
+The report never holds a cell value, a JSON value, a date, a number taken
+from the data or a person key. Its only figures are counts.
+`tests/test_export_inspector.py` plants recognisable values in synthetic
+exports and asserts that none reaches the report.
+
+A name is printed only when it looks like a plain column or field name:
+
+- A name that holds an email address, a GUID or a long number, or uses
+  unusual characters, is withheld and its position is kept.
+- If any cell of the first row of a delimited file reads as a number, date,
+  email address or GUID, or repeats lower down its column, the first row is
+  treated as data and every column name is withheld.
+- A JSON field name that reads as data is folded into `{*}`. So is every
+  field name of an object with more than 40 of them, because such an object
+  is usually keyed by data.
+
+The inspector cannot tell that a short plain word is a person or team name
+used as a column or field name. If an export is pivoted or keyed by names,
+add `--withhold-names` to leave every name out. Read a report before sharing
+it. The report is a working aid. It is not an evidence input and no evidence
+pack refers to it.
+
+Exit code 3 means the file could not be read as delimited text, JSON or
+NDJSON. Nothing is written then, and the message never quotes the file.
+
 ## Handoff bundles from an adapter
 
 The [aggregate handoff](AGGREGATE_HANDOFF.md) now accepts any producer the
@@ -186,7 +233,8 @@ neutral headers shown above.
 
 ## Open points
 
-Check these against a real export before a pilot.
+Check these against a real export before a pilot. `inspect-export` answers
+most of them without exposing values.
 
 | Point | What the documentation says | What the adapter does |
 |---|---|---|

@@ -1,4 +1,4 @@
-"""Unit checks for the review trend rule and cohort level consistency."""
+"""Unit checks for the review trend rule, cohort level consistency and trend basis."""
 
 import sys
 import unittest
@@ -10,7 +10,9 @@ sys.path.insert(0, str(ROOT))
 
 from diffusionledger_core.analysis import (  # noqa: E402
     _directional_consistency,
+    _indexed_period_medians,
     _linear_slope,
+    _own_baseline_relative,
     _review_slope_tolerance,
     _review_trend_rising,
     analyse_evidence,
@@ -181,6 +183,100 @@ class CohortBaselineConsistencyTests(unittest.TestCase):
     def test_missing_window_gives_no_result(self) -> None:
         self.assertIsNone(_directional_consistency([], [self._row("a", 1.0)]))
         self.assertIsNone(_directional_consistency([self._row("a", 1.0)], []))
+
+
+class OwnBaselineTrendBasisTests(unittest.TestCase):
+    """Trend statistics read each cohort relative to its own baseline."""
+
+    PERIODS = ["2026-W01", "2026-W02", "2026-W03", "2026-W04"]
+    LEVELS = {"low": 30.0, "middle": 50.0, "high": 70.0}
+
+    @staticmethod
+    def _row(period: str, cohort_id: str, hours: float) -> dict:
+        return {
+            "period": period,
+            "cohort_id": cohort_id,
+            "median_cycle_time_hours": hours,
+        }
+
+    def _flat_baseline(self) -> list[dict]:
+        return [
+            self._row(period, cohort_id, level)
+            for period in self.PERIODS
+            for cohort_id, level in self.LEVELS.items()
+        ]
+
+    def _values(self, rows: list[dict], periods: list[str]) -> list[float]:
+        return [value for _, value in _indexed_period_medians(rows, periods)]
+
+    def test_cohorts_at_different_levels_share_one_level(self) -> None:
+        baseline, _ = _own_baseline_relative(self._flat_baseline(), [])
+        self.assertEqual(
+            {50.0}, {round(row["median_cycle_time_hours"], 9) for row in baseline}
+        )
+
+    def test_the_same_relative_change_reads_the_same_in_every_cohort(self) -> None:
+        review = [
+            self._row("2026-W05", cohort_id, level * 0.9)
+            for cohort_id, level in self.LEVELS.items()
+        ]
+        _, restated = _own_baseline_relative(self._flat_baseline(), review)
+        self.assertEqual(
+            {45.0}, {round(row["median_cycle_time_hours"], 9) for row in restated}
+        )
+
+    def test_a_missing_cohort_week_does_not_move_the_period_value(self) -> None:
+        baseline = [
+            row for row in self._flat_baseline()
+            if not (row["period"] == "2026-W03" and row["cohort_id"] == "high")
+        ]
+        raw = self._values(baseline, self.PERIODS)
+        restated, _ = _own_baseline_relative(baseline, [])
+        relative = [round(value, 9) for value in self._values(restated, self.PERIODS)]
+        # The raw period median drops when the highest cohort is absent.
+        self.assertEqual([50.0, 50.0, 40.0, 50.0], raw)
+        self.assertEqual([50.0, 50.0, 50.0, 50.0], relative)
+
+    def test_one_unusual_cohort_week_does_not_move_the_period_value(self) -> None:
+        baseline = self._flat_baseline()
+        review = [
+            self._row("2026-W05", "low", 30.0),
+            self._row("2026-W05", "middle", 50.0),
+            self._row("2026-W05", "high", 140.0),
+        ]
+        _, restated = _own_baseline_relative(baseline, review)
+        self.assertEqual(
+            [50.0],
+            [round(value, 9) for value in self._values(restated, ["2026-W05"])],
+        )
+
+    def test_cohort_without_a_baseline_is_left_out(self) -> None:
+        review = [
+            self._row("2026-W05", "middle", 45.0),
+            self._row("2026-W05", "new_cohort", 10.0),
+        ]
+        _, restated = _own_baseline_relative(self._flat_baseline(), review)
+        self.assertEqual(1, len(restated))
+        self.assertEqual(45.0, round(restated[0]["median_cycle_time_hours"], 9))
+
+    def test_without_a_baseline_there_is_no_trend_basis(self) -> None:
+        review = [self._row("2026-W05", "middle", 45.0)]
+        self.assertEqual(([], []), _own_baseline_relative([], review))
+
+    def test_equal_cohort_levels_leave_values_unchanged(self) -> None:
+        baseline = [
+            self._row(period, cohort_id, 50.0)
+            for period in self.PERIODS
+            for cohort_id in ("a", "b")
+        ]
+        review = [self._row("2026-W05", "a", 44.0), self._row("2026-W05", "b", 46.0)]
+        restated_baseline, restated_review = _own_baseline_relative(baseline, review)
+        self.assertEqual(
+            [50.0] * 8, [row["median_cycle_time_hours"] for row in restated_baseline]
+        )
+        self.assertEqual(
+            [44.0, 46.0], [row["median_cycle_time_hours"] for row in restated_review]
+        )
 
 
 if __name__ == "__main__":

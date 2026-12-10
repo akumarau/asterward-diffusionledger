@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diffusionledger"
-version = "0.4.0"
+version = "0.5.0"
 description = "Asterward Diffusion Ledger: privacy guarded, deterministic aggregate evidence packs and human review"
 authors = [{ name = "Asterward" }]
 readme = "README.md"

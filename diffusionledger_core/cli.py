@@ -57,6 +57,7 @@ from .templates import (
     _render_template,
 )
 from .demo import run_demo
+from .export_inspector import inspect_export, render_structure_report
 from .handoff import analyse_handoff, export_adapter_handoff
 from .intake import ADAPTERS, MAX_INTAKE_MAP_BYTES, convert_usage_export
 from .handoff_protocol import HandoffError
@@ -153,6 +154,17 @@ def _convert_usage_command(args: argparse.Namespace) -> int:
         print(f"Omitted incomplete week: {item['cohort_id']} {item['period']} ({item['days_present']} of 7 days)")
     if "week_mapping" in report:
         print(f"Week mapping: {report['week_mapping']}")
+    return 0
+
+
+def _inspect_export_command(args: argparse.Namespace) -> int:
+    report = inspect_export(
+        _read_input_snapshot(Path(args.export), MAX_AGGREGATE_INPUT_BYTES, "usage export"),
+        withhold_names=args.withhold_names,
+    )
+    if args.output:
+        _atomic_publish_texts(((Path(args.output), json.dumps(report, indent=2, sort_keys=True) + "\n"),))
+    sys.stdout.write(render_structure_report(report))
     return 0
 
 
@@ -332,7 +344,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Build privacy guarded evidence packs from aggregate exports."
         )
     )
-    parser.add_argument("--version", action="version", version="diffusionledger 0.4.0")
+    parser.add_argument("--version", action="version", version="diffusionledger 0.5.0")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     analyse_parser = subparsers.add_parser(
@@ -410,6 +422,18 @@ def build_parser() -> argparse.ArgumentParser:
     convert_parser.add_argument("--output", required=True, help="Usage aggregate CSV to write.")
     convert_parser.add_argument("--report", help="Also write the conversion report as JSON.")
     convert_parser.set_defaults(handler=_convert_usage_command)
+
+    inspect_parser = subparsers.add_parser(
+        "inspect-export",
+        help="Report the structure of a usage export: names, value kinds and date formats, never values.",
+    )
+    inspect_parser.add_argument("--export", required=True, help="Export file to inspect.")
+    inspect_parser.add_argument("--output", help="Also write the structure report as JSON.")
+    inspect_parser.add_argument(
+        "--withhold-names", action="store_true",
+        help="Leave out column and field names too. Use this when names could be data.",
+    )
+    inspect_parser.set_defaults(handler=_inspect_export_command)
 
     export_parser = subparsers.add_parser(
         "export-handoff",

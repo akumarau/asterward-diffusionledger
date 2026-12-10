@@ -173,9 +173,81 @@ class SyntheticScenarioTests(unittest.TestCase):
             scenarios["mixed_cohort_levels"].get("Moderate", 0) / runs, 0.85
         )
 
+    def test_few_cohort_rates_stay_within_bounds(self) -> None:
+        report = _committed("robustness.json")
+        runs = report["runs_per_scenario"]
+        scenarios = report["scenarios"]
+        self.assertGreater(
+            scenarios["few_adopter_cohorts"].get("Moderate", 0) / runs, 0.90
+        )
+        self.assertLess(
+            scenarios["few_cohorts_prior_trend"].get("Moderate", 0) / runs, 0.05
+        )
+        self.assertLess(
+            scenarios["few_cohorts_no_effect"].get("Moderate", 0) / runs, 0.025
+        )
+        self.assertEqual({"Low", "Moderate"}, set(scenarios["few_cohorts_no_effect"]))
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_few_cohort_scenarios_hold_three_adopter_cohorts(self) -> None:
+        from diffusionledger_core.api import load_cycle_time_rows
+
+        for name in (
+            "few_adopter_cohorts", "few_cohorts_prior_trend", "few_cohorts_no_effect"
+        ):
+            rows = load_cycle_time_rows(SCENARIO_ROOT / name / "cycle_time.csv")
+            with self.subTest(scenario=name):
+                self.assertEqual(3, len({row["cohort_id"] for row in rows}))
+
+    def test_own_baseline_trend_basis_recovers_few_cohort_runs(self) -> None:
+        """Raw period medians read chance baseline noise as a prior trend.
+
+        Under field registry 2.4.0 the trend statistics used the raw median
+        across cohorts for each period. With three cohorts that failed a
+        real effect far more often than the own baseline basis does. This
+        replays the first 100 sweep runs on both bases.
+        """
+        from diffusionledger_core.analysis import (
+            _baseline_trend_projection,
+            _indexed_period_medians,
+            _own_baseline_relative,
+        )
+
+        def fails(baseline: list[dict], review: list[dict]) -> bool:
+            start = _indexed_period_medians(baseline, synthetic_enterprise.BASELINE_PERIODS)
+            later = _indexed_period_medians(
+                review,
+                synthetic_enterprise.REVIEW_PERIODS,
+                len(synthetic_enterprise.BASELINE_PERIODS),
+            )
+            falling = _slope(start) < 0
+            beyond = _baseline_trend_projection(start, later)["review_beyond_baseline_trend"]
+            return falling and not beyond
+
+        def _slope(points: list[tuple[int, float]]) -> float:
+            mean_x = sum(x for x, _ in points) / len(points)
+            mean_y = sum(y for _, y in points) / len(points)
+            return sum((x - mean_x) * (y - mean_y) for x, y in points)
+
+        name = "few_adopter_cohorts"
+        spec = synthetic_enterprise.SCENARIOS[name]
+        raw_failures = relative_failures = 0
+        for index in range(100):
+            _, cycle, _, _ = synthetic_enterprise._build(
+                name, spec, synthetic_enterprise.sweep_seed(name, index)
+            )
+            rows = [
+                {
+                    "period": parts[0],
+                    "cohort_id": parts[1],
+                    "median_cycle_time_hours": float(parts[4]),
+                }
+                for parts in (line.split(",") for line in cycle.splitlines()[1:])
+            ]
+            baseline = [r for r in rows if r["period"] in synthetic_enterprise.BASELINE_PERIODS]
+            review = [r for r in rows if r["period"] in synthetic_enterprise.REVIEW_PERIODS]
+            raw_failures += fails(baseline, review)
+            relative_failures += fails(*_own_baseline_relative(baseline, review))
+        self.assertEqual((27, 6), (raw_failures, relative_failures))
 
     def test_quality_and_comparison_outcome_paths_are_exercised(self) -> None:
         results = _committed("results.json")["scenarios"]
@@ -240,3 +312,7 @@ if __name__ == "__main__":
 
 def results_change(name: str) -> float:
     return _committed("results.json")["scenarios"][name]["changes"]["cycle_time_percent"]
+
+
+if __name__ == "__main__":
+    unittest.main()

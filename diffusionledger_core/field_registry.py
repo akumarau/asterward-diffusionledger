@@ -30,7 +30,7 @@ from .jsonio import (
 )
 
 
-FIELD_RULE_REGISTRY_VERSION = "2.4.0"
+FIELD_RULE_REGISTRY_VERSION = "2.5.0"
 
 
 _OBJECT_FIELD_PATTERNS = """
