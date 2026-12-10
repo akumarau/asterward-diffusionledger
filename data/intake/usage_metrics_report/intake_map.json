@@ -1,0 +1,19 @@
+{
+  "cohorts": [
+    {
+      "cohort_id": "case_ops_alpha",
+      "cohort_size": 24,
+      "entity_id": "9001",
+      "scope": "organization"
+    },
+    {
+      "cohort_id": "case_ops_beta",
+      "cohort_size": 18,
+      "entity_id": "9002",
+      "scope": "organization"
+    }
+  ],
+  "event_field": "user_initiated_interaction_count",
+  "producer": "usage-metrics-report",
+  "schema_version": "intake_map.v1"
+}

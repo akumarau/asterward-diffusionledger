@@ -1,5 +1,63 @@
 # Asterward Diffusion Ledger changelog
 
+## 0.4.0: Quality evidence, comparison cohort and a High grade (2026-12-10)
+
+### Added
+
+- Quality evidence. A plan may declare one aggregate quality measure,
+  `rework_rate` or `defect_rate`, with a tolerance. `analyse --quality` then
+  reads a quality file with the same cohort floor of ten.
+- Comparison cohort. A plan may declare adopter and comparison cohorts. The
+  pack describes the comparison cohorts beside the adopters. The result stays
+  descriptive.
+- A High grade. It needs quality that held within the declared tolerance, no
+  open moderate confounder and, when a comparison is declared, adopters that
+  improved more than twice as much as the comparison cohorts. A comparison
+  can withhold High. It never raises or lowers a grade.
+- Three synthetic scenarios for the new rules, and a second golden pack that
+  exercises every new field rule.
+- A one page sample evidence pack for a finance reader,
+  `docs/samples/cfo_evidence_pack_sample.html`, built from a synthetic
+  scenario by the real pipeline.
+
+### Changed
+
+- Field registry is now `2.4.0` with 267 path rules. Template registry is now
+  `2.1`. Plan and pack schema stay `2.0`. Packs written under an earlier
+  registry no longer verify.
+- The golden output is regenerated. It gains null quality, comparison and
+  cohort role fields. Its analysis values, grade and wording are unchanged.
+- A plan without the new fields grades exactly as before.
+- All 221 tests pass.
+
+## 0.3.0: Standalone verifier, vendor neutral intake and two grading fixes (2026-12-10)
+
+### Added
+
+- A standalone verifier, `diffusionledger-verify`, that ships as one file. An
+  auditor can run it alone. It reads files only and recomputes the analysis,
+  the grade, the wording and the digests from the observations in the pack.
+- An independence and standards note. Cost data is context, never a benefit
+  input. The note maps the evidence pack to Australia's Guidance for AI
+  Adoption.
+- Vendor neutral intake. The aggregate handoff accepts any producer the
+  installed fixture catalog registers. Two adapters convert a usage metrics
+  report and a usage dashboard export into the usage aggregate. Both are
+  tested on synthetic exports only. See `docs/INTAKE_ADAPTERS.md`.
+- Three synthetic scenarios: `step_then_flat`, `fading_step` and
+  `mixed_cohort_levels`.
+
+### Changed
+
+- Field registry is now `2.3.0` with 224 path rules.
+- Review trend rule. A clear step down followed by a level review window no
+  longer grades Low when review results sit below the projected baseline
+  trend and are not climbing back.
+- Directional consistency compares each cohort with its own baseline median,
+  not with one pooled median.
+- The README opens with finance attestation and independent verification.
+- The golden output is regenerated for the new fields.
+
 ## 0.2.0: Synthetic enterprise validation and baseline trend projection (2026-12-10)
 
 ### Added

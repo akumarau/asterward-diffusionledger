@@ -17,7 +17,9 @@ from .contracts import (
     DataValidationError,
     EvidenceError,
     IntegrityError,
+    MAX_AGGREGATE_INPUT_BYTES,
     MAX_EVIDENCE_PACK_BYTES,
+    MAX_PLAN_INPUT_BYTES,
     PrivacyViolation,
     REVIEW_REASON_CODES,
 )
@@ -32,6 +34,7 @@ from .jsonio import (
     _read_input_snapshot,
 )
 from .inputs import (
+    _parse_usage_rows,
     load_cycle_time_rows,
     load_usage_rows,
 )
@@ -54,7 +57,8 @@ from .templates import (
     _render_template,
 )
 from .demo import run_demo
-from .handoff import analyse_handoff
+from .handoff import analyse_handoff, export_adapter_handoff
+from .intake import ADAPTERS, MAX_INTAKE_MAP_BYTES, convert_usage_export
 from .handoff_protocol import HandoffError
 from .model_adapter import ModelAdapter, ModelError, adapter_from_config
 
@@ -84,6 +88,7 @@ def _analyse_command(args: argparse.Namespace) -> int:
         Path(args.cycle_time),
         Path(args.plan),
         narrative_command=_narrator(args),
+        quality_path=Path(args.quality) if args.quality else None,
     )
     json_path, markdown_path = write_evidence_pack(
         pack,
@@ -116,11 +121,50 @@ def _handoff_command(args: argparse.Namespace) -> int:
         html_path = Path(args.output) / "evidence_pack.html"
         _atomic_publish_texts(((html_path, render_html(pack, result.get("cost_context"))),))
         print(f"Evidence HTML: {html_path}")
+    print(f"Producer: {result['producer']['id']} {result['producer']['version']}")
     print(f"Evidence JSON: {Path(args.output) / 'evidence_pack.json'}")
-    print(f"Cost context JSON: {Path(args.output) / 'cost_context.json'}")
-    print("Cost context authority: separate synthetic context, not a benefit claim")
+    if result["cost_context"] is None:
+        print("Cost context: none supplied by this producer")
+    else:
+        print(f"Cost context JSON: {Path(args.output) / 'cost_context.json'}")
+        print("Cost context authority: separate synthetic context, not a benefit claim")
     print(f"Confidence: {pack['evidence']['analysis']['confidence']['grade']}")
     print(f"Narrative status: {pack['evidence']['narrative']['status']}")
+    return 0
+
+
+def _convert_usage_command(args: argparse.Namespace) -> int:
+    exports = [
+        _read_input_snapshot(Path(path), MAX_AGGREGATE_INPUT_BYTES, "usage export")
+        for path in args.export
+    ]
+    intake_map = _read_input_snapshot(Path(args.map), MAX_INTAKE_MAP_BYTES, "intake map")
+    usage, report = convert_usage_export(args.producer, exports, intake_map)
+    _parse_usage_rows(usage)
+    publications = [(Path(args.output), usage.decode("utf-8"))]
+    if args.report:
+        publications.append((Path(args.report), json.dumps(report, indent=2, sort_keys=True) + "\n"))
+    _atomic_publish_texts(tuple(publications))
+    print(f"Usage aggregate: {args.output}")
+    print(f"Rows written: {report['rows_written']}")
+    for name, text in report["definitions"].items():
+        print(f"{name}: {text}")
+    for item in report.get("omitted_incomplete_weeks", []):
+        print(f"Omitted incomplete week: {item['cohort_id']} {item['period']} ({item['days_present']} of 7 days)")
+    if "week_mapping" in report:
+        print(f"Week mapping: {report['week_mapping']}")
+    return 0
+
+
+def _export_handoff_command(args: argparse.Namespace) -> int:
+    directory = export_adapter_handoff(
+        args.producer, args.fixture,
+        _read_input_snapshot(Path(args.usage), MAX_AGGREGATE_INPUT_BYTES, "usage aggregate"),
+        _read_input_snapshot(Path(args.cycle_time), MAX_AGGREGATE_INPUT_BYTES, "cycle time aggregate"),
+        _read_input_snapshot(Path(args.plan), MAX_PLAN_INPUT_BYTES, "baseline plan"),
+        Path(args.output),
+    )
+    print(f"Handoff bundle: {directory}")
     return 0
 
 
@@ -288,7 +332,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Build privacy guarded evidence packs from aggregate exports."
         )
     )
-    parser.add_argument("--version", action="version", version="diffusionledger 0.2.0")
+    parser.add_argument("--version", action="version", version="diffusionledger 0.4.0")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     analyse_parser = subparsers.add_parser(
@@ -298,6 +342,13 @@ def build_parser() -> argparse.ArgumentParser:
     analyse_parser.add_argument("--usage", required=True)
     analyse_parser.add_argument("--cycle-time", required=True)
     analyse_parser.add_argument("--plan", required=True)
+    analyse_parser.add_argument(
+        "--quality",
+        help=(
+            "Aggregate quality file. Required when the plan declares a "
+            "quality measure, refused otherwise."
+        ),
+    )
     analyse_parser.add_argument("--output", required=True)
     analyse_parser.add_argument("--html", action="store_true", help="Also write an executive HTML review pack.")
     _model_options(analyse_parser)
@@ -348,6 +399,29 @@ def build_parser() -> argparse.ArgumentParser:
     handoff_parser.add_argument("--html", action="store_true", help="Also write an executive HTML review pack.")
     _model_options(handoff_parser)
     handoff_parser.set_defaults(handler=_handoff_command)
+
+    convert_parser = subparsers.add_parser(
+        "convert-usage",
+        help="Convert a vendor usage export into the usage aggregate input.",
+    )
+    convert_parser.add_argument("--producer", required=True, choices=sorted(ADAPTERS))
+    convert_parser.add_argument("--export", required=True, action="append", help="Export file. Repeat for several files.")
+    convert_parser.add_argument("--map", required=True, help="Intake map declaring which export groups become which cohorts.")
+    convert_parser.add_argument("--output", required=True, help="Usage aggregate CSV to write.")
+    convert_parser.add_argument("--report", help="Also write the conversion report as JSON.")
+    convert_parser.set_defaults(handler=_convert_usage_command)
+
+    export_parser = subparsers.add_parser(
+        "export-handoff",
+        help="Publish converted usage as an approved synthetic aggregate_handoff.v1 bundle.",
+    )
+    export_parser.add_argument("--producer", required=True, choices=sorted(ADAPTERS))
+    export_parser.add_argument("--fixture", required=True)
+    export_parser.add_argument("--usage", required=True)
+    export_parser.add_argument("--cycle-time", required=True)
+    export_parser.add_argument("--plan", required=True)
+    export_parser.add_argument("--output", required=True)
+    export_parser.set_defaults(handler=_export_handoff_command)
 
     prepare_parser = subparsers.add_parser(
         "prepare-plan",

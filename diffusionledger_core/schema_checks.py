@@ -10,6 +10,7 @@ import re
 from typing import Any, Iterable, Sequence
 from .analysis import (
     _confidence_grade,
+    _exceeds_twice_comparison,
     _insufficient_confidence,
     _percentage_change,
 )
@@ -39,6 +40,7 @@ from .contracts import (
     PROMPT_CONTENT_PATTERN,
     PROMPT_INJECTION_PATTERN,
     PrivacyViolation,
+    QUALITY_MEASURES,
     RATIO_DECIMAL_PLACES,
     RETENTION_ENFORCEMENT_SCOPE,
     REVIEWER_REFERENCE_PATTERN,
@@ -100,6 +102,14 @@ def _valid_input_manifest(value: Any) -> bool:
         "cycle_time_aggregates",
         "baseline_plan",
     }
+    if isinstance(value, dict) and "quality_aggregates" in value:
+        if not _valid_manifest_entry(
+            value["quality_aggregates"],
+            "quality_aggregates",
+            MAX_AGGREGATE_INPUT_BYTES,
+        ):
+            return False
+        fields = fields | {"quality_aggregates"}
     return (
         _exact_object(value, fields)
         and _valid_manifest_entry(
@@ -185,8 +195,11 @@ def _valid_measurement_plan(value: Any) -> bool:
         "interventions",
         "known_confounders",
         "quality_guardrail",
+        "cohort_roles",
     }
     if not _exact_object(value, fields):
+        return False
+    if not _valid_cohort_roles(value["cohort_roles"]):
         return False
     baseline = value["baseline_periods"]
     review = value["review_periods"]
@@ -273,10 +286,198 @@ def _valid_measurement_plan(value: Any) -> bool:
             return False
 
     quality = value["quality_guardrail"]
+    if (
+        not _exact_object(
+            quality,
+            {"available", "notes", "measure", "maximum_exception_rate_increase"},
+        )
+        or not isinstance(quality["available"], bool)
+        or not _nonempty_text(quality["notes"], 500)
+    ):
+        return False
+    measure = quality["measure"]
+    tolerance = quality["maximum_exception_rate_increase"]
+    if measure is None:
+        return tolerance is None
     return (
-        _exact_object(quality, {"available", "notes"})
-        and isinstance(quality["available"], bool)
-        and _nonempty_text(quality["notes"], 500)
+        measure in QUALITY_MEASURES
+        and quality["available"] is True
+        and _canonical_decimal(tolerance, RATIO_DECIMAL_PLACES, 0.0, 1.0)
+    )
+
+
+def _valid_cohort_roles(value: Any) -> bool:
+    if value is None:
+        return True
+    if not _exact_object(value, {"adopter", "comparison"}):
+        return False
+    for role in ("adopter", "comparison"):
+        identifiers = value[role]
+        if (
+            not isinstance(identifiers, list)
+            or not identifiers
+            or identifiers != sorted(set(identifiers))
+            or not all(
+                _safe_identifier(identifier, COHORT_ID_PATTERN)
+                for identifier in identifiers
+            )
+        ):
+            return False
+    return not set(value["adopter"]) & set(value["comparison"])
+
+
+def _valid_quality_block(value: Any, suppressed: bool) -> bool:
+    counts = (
+        "baseline_observations",
+        "review_observations",
+        "baseline_assessed_items",
+        "review_assessed_items",
+        "baseline_exception_items",
+        "review_exception_items",
+    )
+    fields = {
+        *counts,
+        "baseline_exception_rate",
+        "review_exception_rate",
+        "exception_rate_change_percentage_points",
+        "sufficient",
+        "within_tolerance",
+    }
+    if (
+        not _exact_object(value, fields)
+        or not all(_json_integer(value[field], 0) for field in counts)
+        or not isinstance(value["sufficient"], bool)
+        or value["within_tolerance"] not in (None, True, False)
+        or value["baseline_exception_items"] > value["baseline_assessed_items"]
+        or value["review_exception_items"] > value["review_assessed_items"]
+        or not all(
+            _optional_canonical_decimal(
+                value[field], RATIO_DECIMAL_PLACES, 0.0, 1.0
+            )
+            for field in ("baseline_exception_rate", "review_exception_rate")
+        )
+        or not _optional_canonical_decimal(
+            value["exception_rate_change_percentage_points"],
+            PERCENT_DECIMAL_PLACES,
+        )
+    ):
+        return False
+    if suppressed:
+        return all(
+            value[field] is None
+            for field in (
+                "baseline_exception_rate",
+                "review_exception_rate",
+                "exception_rate_change_percentage_points",
+                "within_tolerance",
+            )
+        )
+    for window in ("baseline", "review"):
+        assessed = value[f"{window}_assessed_items"]
+        expected = (
+            round(value[f"{window}_exception_items"] / assessed, 4)
+            if assessed
+            else None
+        )
+        if value[f"{window}_exception_rate"] != expected:
+            return False
+    baseline_rate = value["baseline_exception_rate"]
+    review_rate = value["review_exception_rate"]
+    comparable = baseline_rate is not None and review_rate is not None
+    expected_change = (
+        round((review_rate - baseline_rate) * 100.0, 2) if comparable else None
+    )
+    return (
+        value["exception_rate_change_percentage_points"] == expected_change
+        and (value["within_tolerance"] is not None) == value["sufficient"]
+        and (comparable or not value["sufficient"])
+    )
+
+
+def _valid_comparison_block(
+    value: Any,
+    suppressed: bool,
+    adopter_cycle_change: Any,
+) -> bool:
+    counts = (
+        "usage_observations",
+        "cycle_time_observations",
+        "baseline_completed_items",
+        "review_completed_items",
+    )
+    hours = ("baseline_median_cycle_time_hours", "review_median_cycle_time_hours")
+    fields = {
+        "cohort_ids",
+        *counts,
+        *hours,
+        "cycle_time_percent",
+        "review_active_user_rate",
+        "difference_in_change_percentage_points",
+        "sufficient",
+        "adopter_improvement_exceeds_twice_comparison",
+    }
+    if not _exact_object(value, fields):
+        return False
+    cohort_ids = value["cohort_ids"]
+    if (
+        not isinstance(cohort_ids, list)
+        or not cohort_ids
+        or cohort_ids != sorted(set(cohort_ids))
+        or not all(
+            _safe_identifier(identifier, COHORT_ID_PATTERN)
+            for identifier in cohort_ids
+        )
+        or not all(_json_integer(value[field], 0) for field in counts)
+        or not isinstance(value["sufficient"], bool)
+        or value["adopter_improvement_exceeds_twice_comparison"] not in (None, True, False)
+        or not all(
+            _optional_canonical_decimal(value[field], RATIO_DECIMAL_PLACES, 0.0)
+            for field in hours
+        )
+        or not _optional_canonical_decimal(
+            value["review_active_user_rate"], RATIO_DECIMAL_PLACES, 0.0, 1.0
+        )
+        or not all(
+            _optional_canonical_decimal(value[field], PERCENT_DECIMAL_PLACES)
+            for field in (
+                "cycle_time_percent",
+                "difference_in_change_percentage_points",
+            )
+        )
+    ):
+        return False
+    if suppressed:
+        return all(
+            value[field] is None
+            for field in (
+                *hours,
+                "cycle_time_percent",
+                "review_active_user_rate",
+                "difference_in_change_percentage_points",
+                "adopter_improvement_exceeds_twice_comparison",
+            )
+        )
+    change = _percentage_change(
+        value["baseline_median_cycle_time_hours"],
+        value["review_median_cycle_time_hours"],
+    )
+    difference = value["difference_in_change_percentage_points"]
+    expected_difference = (
+        round(adopter_cycle_change - change, 2)
+        if value["sufficient"]
+        and change is not None
+        and adopter_cycle_change is not None
+        else None
+    )
+    return (
+        value["cycle_time_percent"] == change
+        and difference == expected_difference
+        and value["adopter_improvement_exceeds_twice_comparison"]
+        == (
+            _exceeds_twice_comparison(adopter_cycle_change, change)
+            if difference is not None
+            else None
+        )
     )
 
 
@@ -447,7 +648,7 @@ def _valid_confidence(value: Any) -> bool:
         return False
     reasons = value["reasons"]
     return (
-        value["grade"] in {"Moderate", "Low", "Insufficient"}
+        value["grade"] in {"High", "Moderate", "Low", "Insufficient"}
         and isinstance(reasons, list)
         and bool(reasons)
         and all(_nonempty_text(reason) for reason in reasons)
@@ -464,6 +665,8 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
         "changes",
         "coverage",
         "association",
+        "quality",
+        "comparison",
         "confidence",
         "comparative_metrics_suppressed",
     }
@@ -471,6 +674,31 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
         return False
     cohort_ids = value["cohort_ids"]
     suppressed = value["comparative_metrics_suppressed"]
+    quality = value["quality"]
+    comparison = value["comparison"]
+    roles = measurement["cohort_roles"]
+    if (
+        not isinstance(suppressed, bool)
+        or not isinstance(value["changes"], dict)
+        or (quality is None)
+        != (measurement["quality_guardrail"]["measure"] is None)
+        or (quality is not None and not _valid_quality_block(quality, suppressed))
+        or (comparison is None) != (roles is None)
+        or (
+            comparison is not None
+            and (
+                not _valid_comparison_block(
+                    comparison,
+                    suppressed,
+                    value["changes"].get("cycle_time_percent"),
+                )
+                or comparison["cohort_ids"] != roles["comparison"]
+                or not isinstance(cohort_ids, list)
+                or not set(cohort_ids) <= set(roles["adopter"])
+            )
+        )
+    ):
+        return False
     if (
         not isinstance(cohort_ids, list)
         or not cohort_ids
@@ -523,6 +751,8 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
         "baseline_cycle_time_slope_hours_per_period",
         "review_cycle_time_slope_hours_per_period",
         "slope_change_hours_per_period",
+        "review_cycle_time_slope_tolerance_hours_per_period",
+        "review_cycle_time_trend_rising",
         "projected_review_cycle_time_hours",
         "review_deviation_from_projection_hours",
         "projection_tolerance_hours",
@@ -599,6 +829,17 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
                 association["review_beyond_baseline_trend"],
                 bool,
             )
+            or not _optional_canonical_decimal(
+                association[
+                    "review_cycle_time_slope_tolerance_hours_per_period"
+                ],
+                RATIO_DECIMAL_PLACES,
+                0.0,
+            )
+            or not isinstance(
+                association["review_cycle_time_trend_rising"],
+                bool,
+            )
             or not isinstance(
                 association["pre_existing_favourable_cycle_time_trend"],
                 bool,
@@ -634,6 +875,16 @@ def _valid_analysis(value: Any, measurement: dict[str, Any]) -> bool:
             else None
         )
         if slope_change != expected_slope_change:
+            return False
+        slope_tolerance = association[
+            "review_cycle_time_slope_tolerance_hours_per_period"
+        ]
+        if review_slope is None and slope_tolerance is not None:
+            return False
+        if association["review_cycle_time_trend_rising"] != (
+            review_slope is not None
+            and review_slope > (slope_tolerance or 0.0)
+        ):
             return False
         projection_fields = (
             association["projected_review_cycle_time_hours"],
@@ -898,7 +1149,33 @@ def _valid_attestation_record(record: Any, pack_digest: Any) -> bool:
     )
 
 
+def _valid_quality_roots(rows: Any) -> bool:
+    if not isinstance(rows, list) or not rows:
+        return False
+    if any(not isinstance(row, dict) for row in rows):
+        return False
+    if len({(row.get("period"), row.get("cohort_id")) for row in rows}) != len(rows):
+        return False
+    return not any(
+        not _exact_object(
+            row,
+            {"period", "cohort_id", "cohort_size", "assessed_items", "exception_items"},
+        )
+        or not _valid_iso_period_text(row["period"])
+        or not _safe_identifier(row["cohort_id"], REVIEWER_REFERENCE_PATTERN)
+        or not _json_integer(row["cohort_size"], MIN_COHORT_SIZE)
+        or not _json_integer(row["assessed_items"], 1)
+        or not _json_integer(row["exception_items"], 0)
+        or row["exception_items"] > row["assessed_items"]
+        for row in rows
+    )
+
+
 def _valid_observation_roots(value: Any) -> bool:
+    if isinstance(value, dict) and "quality" in value:
+        if not _valid_quality_roots(value["quality"]):
+            return False
+        value = {key: child for key, child in value.items() if key != "quality"}
     if not _exact_object(value, {"usage", "cycle_time"}):
         return False
     usage = value["usage"]
@@ -1051,7 +1328,12 @@ def _decoded_measurement(
         "quality_guardrail": {
             "available": structured["quality_guardrail_available"],
             "notes": context["quality.notes"],
+            "measure": structured["quality_guardrail_measure"],
+            "maximum_exception_rate_increase": structured[
+                "quality_guardrail_maximum_exception_rate_increase"
+            ],
         },
+        "cohort_roles": structured["cohort_roles"],
     }
 
 

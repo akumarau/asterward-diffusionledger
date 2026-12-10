@@ -14,6 +14,8 @@
         "projection_tolerance_hours": 0.0,
         "review_beyond_baseline_trend": true,
         "review_cycle_time_slope_hours_per_period": -2.85,
+        "review_cycle_time_slope_tolerance_hours_per_period": 1.0318,
+        "review_cycle_time_trend_rising": false,
         "review_deviation_from_projection_hours": -6.625,
         "review_window_paired_observations": 8,
         "slope_change_hours_per_period": -1.85
@@ -42,6 +44,7 @@
         "case_ops_beta"
       ],
       "comparative_metrics_suppressed": false,
+      "comparison": null,
       "confidence": {
         "claim_ceiling_id": "ceiling.descriptive_association",
         "grade": "Moderate",
@@ -71,6 +74,7 @@
           "usage_observations": 8
         }
       },
+      "quality": null,
       "review": {
         "cycle_time": {
           "cohort_period_observations": 8,
@@ -88,7 +92,7 @@
     },
     "authoritative_claims": [
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "claim.descriptive_cooccurrence",
         "text": "Aggregate usage increased while median cohort period cycle time decreased."
@@ -108,15 +112,18 @@
       "reviewer_scope": "digest_bound_review_not_assertion_endorsement",
       "structural_text_sources": {
         "analysis.cohort_ids": "customer_provided_identifier",
+        "analysis.comparison.cohort_ids": "customer_provided_identifier",
         "input_manifest.*.role": "system_defined_input_role",
         "input_manifest.*.rows": "source_row_count_bound_to_analysis_observations",
         "input_manifest.*.sha256": "exact_input_bytes_digest",
         "input_manifest.*.size_bytes": "exact_input_bytes_size",
+        "structured_plan.cohort_roles": "customer_provided_identifier",
         "structured_plan.initiative_id": "customer_provided_identifier",
         "structured_plan.periods": "customer_provided_validated_code",
+        "structured_plan.quality_guardrail_measure": "customer_provided_validated_enum",
         "structured_plan.status_codes": "customer_provided_validated_enum"
       },
-      "template_registry_version": "2.0",
+      "template_registry_version": "2.1",
       "universal_arbitrary_english_detection": false
     },
     "customer_context": {
@@ -226,8 +233,8 @@
       "verification_status": "unverified"
     },
     "field_rule_registry": {
-      "digest": "4aab5010285c3f14f7c8160cbb37a0406cf3261b0626a474158d2789b2592ed2",
-      "version": "2.2.0"
+      "digest": "bce7973cac23124597b17e6b65a250240940d2f422798aeacc62a319ce6a8d45",
+      "version": "2.4.0"
     },
     "financial_values": {
       "aud": {
@@ -274,37 +281,37 @@
     },
     "limitations": [
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "limitation.synthetic_permissions",
         "text": "This synthetic dataset cannot demonstrate production data permissions."
       },
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "limitation.time_trends",
         "text": "Exploratory correlation remains vulnerable to shared time trends."
       },
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "limitation.differencing",
         "text": "The cohort rule cannot prevent differencing across repeated periods."
       },
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "limitation.quality_missing",
         "text": "No quality measure was supplied for this demonstration."
       },
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "limitation.finance_supplied",
         "text": "Customer-supplied financial values remain unverified scenario inputs."
       },
       {
-        "registry_version": "2.0",
+        "registry_version": "2.1",
         "source": "system_template",
         "template_id": "limitation.confounders",
         "text": "Review periods may contain other unrecorded operational confounders."
@@ -313,7 +320,7 @@
     "narrative": {
       "mode": "deterministic",
       "model_error": null,
-      "registry_version": "2.0",
+      "registry_version": "2.1",
       "sentence_ids": [
         "narrative.usage",
         "narrative.cycle_time",
@@ -585,6 +592,7 @@
         "2026-W25",
         "2026-W26"
       ],
+      "cohort_roles": null,
       "data_classification": "synthetic",
       "initiative_id": "DL-DEMO-001",
       "interventions": [
@@ -609,6 +617,8 @@
         "unit": "hours"
       },
       "quality_guardrail_available": false,
+      "quality_guardrail_maximum_exception_rate_increase": null,
+      "quality_guardrail_measure": null,
       "raw_retention_days": 0,
       "review_periods": [
         "2026-W27",
@@ -624,7 +634,7 @@
       }
     }
   },
-  "pack_digest": "cef13c09fd8cdd6c24112368db20ad7e2f0f726752cbcef8b2d17cd9d31c4eca",
+  "pack_digest": "0d0ced8e2c54bb811e40b5ed387cfd30d4a935939652d899b35cebebd8ec315d",
   "run_id": "a3d1d4fd78d53e82",
   "schema_version": "2.0"
 }

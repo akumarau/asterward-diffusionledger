@@ -158,12 +158,24 @@ def _different_enum(value: object, enum: tuple[object, ...]) -> object:
     return next(candidate for candidate in candidates if candidate not in enum)
 
 
+EXTENDED = ROOT / "data" / "quality_comparison"
+
+
 class ExecutableRegistryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.generated = _build()
         cls.attested = _attest(cls.generated)
-        cls.registry_pack = cls.attested
+        # The demonstration pack has no quality input or comparison cohort,
+        # so the pack that carries both supplies an instance of every rule.
+        cls.registry_pack = _attest(
+            ledger.build_evidence_pack(
+                EXTENDED / "usage_aggregates.csv",
+                EXTENDED / "cycle_time_aggregates.csv",
+                EXTENDED / "baseline_plan.json",
+                quality_path=EXTENDED / "quality_aggregates.csv",
+            )
+        )
         cls.registry = ledger.get_field_rule_registry()
         resolved = ledger.field_rule_coverage(cls.registry_pack)["resolved"]
         cls.instances: dict[str, list[str]] = {}

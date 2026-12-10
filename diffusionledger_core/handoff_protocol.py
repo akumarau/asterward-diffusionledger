@@ -2,6 +2,8 @@
 
 See docs/AGGREGATE_HANDOFF.md. Every operation uses bounded exact byte snapshots.
 The trusted package fixture catalog, not a caller's synthetic label, binds data.
+The same catalog is the producer registry: a producer is accepted only when the
+installed package approves its identifier, its artifact roles and its fixtures.
 """
 
 from __future__ import annotations
@@ -30,6 +32,9 @@ USAGE_FIELDS = {"period", "cohort_id", "cohort_size", "active_users", "usage_eve
 CYCLE_FIELDS = {"period", "cohort_id", "cohort_size", "completed_items", "median_cycle_time_hours"}
 LIMITATION_CODES = ["synthetic_not_observed", "not_billing_invoice", "not_causal_evidence", "not_ledger_finance_input"]
 INTEGER_MAX = 9_223_372_036_854_775_807
+DEFAULT_PRODUCER = "asterward-relay"
+REQUIRED_ROLES = ("usage", "cycle_time", "plan")
+MANIFEST_NAME = "handoff_manifest.json"
 
 
 class HandoffError(ValueError):
@@ -40,9 +45,11 @@ class HandoffError(ValueError):
 
 @dataclass(frozen=True)
 class HandoffBundle:
+    """cost_context is None when the producer profile has no cost context role."""
+
     manifest: Mapping[str, object]
     snapshots: Mapping[str, bytes]
-    cost_context: Mapping[str, object]
+    cost_context: Mapping[str, object] | None
 
 
 def canonical(value: object) -> bytes:
@@ -232,21 +239,64 @@ def validate_cost(value: object, usage_keys: set[tuple[str, str]]) -> dict[str, 
     return cost
 
 
-def _fixture(catalog: object, identifier: str) -> dict[str, object]:
+def _invalid_catalog() -> HandoffError:
+    return HandoffError("fixture_unapproved", "The trusted fixture catalog is invalid.")
+
+
+def producer_registry(catalog: object) -> dict[str, tuple[str, ...]]:
+    """Return the approved producer identifiers and the artifact roles each must supply.
+
+    fixture_catalog.v1 approves the default producer with all four roles.
+    fixture_catalog.v2 lists every approved producer and its roles explicitly.
+    """
+    if isinstance(catalog, dict) and catalog.get("schema_version") == "fixture_catalog.v2":
+        document = _object(catalog, {"schema_version", "producers", "fixtures"}, "Fixture catalog")
+        records = document["producers"]
+        if not isinstance(records, list) or not 1 <= len(records) <= 64 or not isinstance(document["fixtures"], list):
+            raise _invalid_catalog()
+        registry: dict[str, tuple[str, ...]] = {}
+        for item in records:
+            record = _object(item, {"id", "roles"}, "Producer record")
+            identifier, roles = record["id"], record["roles"]
+            if (
+                not isinstance(identifier, str) or re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", identifier) is None
+                or identifier in registry or not isinstance(roles, list)
+                or any(not isinstance(role, str) for role in roles) or len(roles) != len(set(roles))
+                or not set(REQUIRED_ROLES) <= set(roles) <= set(FILENAMES)
+            ):
+                raise _invalid_catalog()
+            registry[identifier] = tuple(role for role in FILENAMES if role in roles)
+        return registry
     document = _object(catalog, {"schema_version", "fixtures"}, "Fixture catalog")
     if document["schema_version"] != "fixture_catalog.v1" or not isinstance(document["fixtures"], list):
-        raise HandoffError("fixture_unapproved", "The trusted fixture catalog is invalid.")
-    matches = [item for item in document["fixtures"] if isinstance(item, dict) and item.get("id") == identifier]
+        raise _invalid_catalog()
+    return {DEFAULT_PRODUCER: tuple(FILENAMES)}
+
+
+def _fixture(catalog: object, identifier: str) -> dict[str, object]:
+    """Return one approved fixture with its producer identifier and roles resolved."""
+    registry = producer_registry(catalog)
+    assert isinstance(catalog, dict)
+    explicit = catalog["schema_version"] == "fixture_catalog.v2"
+    matches = [item for item in catalog["fixtures"] if isinstance(item, dict) and item.get("id") == identifier]
     if len(matches) != 1:
         raise HandoffError("fixture_unapproved", "The fixture is not approved by this installed package.")
-    return _object(matches[0], {"id", "producer_version", "artifacts"}, "Fixture record")
+    fields = {"id", "producer_version", "artifacts"} | ({"producer_id"} if explicit else set())
+    record = dict(_object(matches[0], fields, "Fixture record"))
+    producer_id = record.setdefault("producer_id", DEFAULT_PRODUCER)
+    if not isinstance(producer_id, str) or producer_id not in registry:
+        raise HandoffError("fixture_unapproved", "The fixture names a producer that is not registered.")
+    record["roles"] = registry[producer_id]
+    return record
 
 
-def validate_snapshots(snapshots: Mapping[str, bytes], fixture: dict[str, object]) -> tuple[dict[str, int], dict[str, object]]:
-    if set(snapshots) != set(FILENAMES):
-        raise HandoffError("role_invalid", "The bundle must contain exactly four artifact roles.")
+def validate_snapshots(snapshots: Mapping[str, bytes], fixture: dict[str, object]) -> tuple[dict[str, int], dict[str, object] | None]:
+    roles = fixture["roles"]
+    assert isinstance(roles, tuple)
+    if set(snapshots) != set(roles):
+        raise HandoffError("role_invalid", "The bundle must contain exactly the artifact roles of its producer.")
     approved = fixture["artifacts"]
-    if not isinstance(approved, dict) or set(approved) != set(FILENAMES):
+    if not isinstance(approved, dict) or set(approved) != set(roles):
         raise HandoffError("fixture_unapproved", "The trusted artifact catalog is invalid.")
     for role, data in snapshots.items():
         if not isinstance(data, bytes) or len(data) > LIMITS[role]:
@@ -258,15 +308,21 @@ def validate_snapshots(snapshots: Mapping[str, bytes], fixture: dict[str, object
     plan = decode(snapshots["plan"], LIMITS["plan"])
     if not isinstance(plan, dict) or plan.get("schema_version") != "2.0" or plan.get("data_classification") != "synthetic":
         raise HandoffError("version_unsupported", "The bridge requires an approved synthetic schema 2.0 plan.")
+    counts = {"usage": len(usage), "cycle_time": len(cycle)}
+    if "cost_context" not in roles:
+        return counts, None
     keys = {(row["period"], row["cohort_id"]) for row in usage}
     cost = validate_cost(decode(snapshots["cost_context"], LIMITS["cost_context"]), keys)
-    return {"usage": len(usage), "cycle_time": len(cycle)}, cost
+    return counts, cost
 
 
-def build_manifest(snapshots: Mapping[str, bytes], fixture_id: str, producer_version: str, catalog: object) -> dict[str, object]:
+def build_manifest(
+    snapshots: Mapping[str, bytes], fixture_id: str, producer_version: str, catalog: object,
+    producer_id: str = DEFAULT_PRODUCER,
+) -> dict[str, object]:
     fixture = _fixture(catalog, fixture_id)
-    if producer_version != fixture["producer_version"]:
-        raise HandoffError("producer_invalid", "This producer version is not approved for the fixture.")
+    if producer_id != fixture["producer_id"] or producer_version != fixture["producer_version"]:
+        raise HandoffError("producer_invalid", "This producer or producer version is not approved for the fixture.")
     counts, _ = validate_snapshots(snapshots, fixture)
     artifacts: dict[str, object] = {}
     for role, data in snapshots.items():
@@ -276,7 +332,7 @@ def build_manifest(snapshots: Mapping[str, bytes], fixture_id: str, producer_ver
         artifacts[role] = record
     manifest: dict[str, object] = {
         "schema_version": SCHEMA, "data_classification": "synthetic", "fixture_id": fixture_id,
-        "producer": {"id": "asterward-relay", "version": producer_version},
+        "producer": {"id": producer_id, "version": producer_version},
         "artifacts": artifacts,
     }
     manifest["bundle_digest"] = hashlib.sha256(canonical(manifest)).hexdigest()
@@ -288,43 +344,53 @@ def _linked(path: Path) -> bool:
     return path.is_symlink() or bool(getattr(value, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
 
 
+def _snapshot(path: Path, maximum: int) -> bytes:
+    if _linked(path) or not path.is_file():
+        raise HandoffError("links_not_supported", "Handoff links and non-files are unsupported.")
+    with path.open("rb") as stream:
+        data = stream.read(maximum + 1)
+    if len(data) > maximum:
+        raise HandoffError("input_limit", "A handoff artifact exceeds its byte limit.")
+    return data
+
+
 def read_bundle(directory: Path, catalog: object) -> HandoffBundle:
+    registry = producer_registry(catalog)
     try:
         if _linked(directory) or not directory.is_dir():
             raise HandoffError("links_not_supported", "The handoff must be a normal directory.")
         entries = {item.name: item for item in directory.iterdir()}
-        if set(entries) != {"handoff_manifest.json", *FILENAMES.values()}:
+        if MANIFEST_NAME not in entries or not set(entries) <= {MANIFEST_NAME, *FILENAMES.values()}:
             raise HandoffError("role_invalid", "The handoff directory has missing or unexpected entries.")
-        snapshots: dict[str, bytes] = {}
-        for role, name in {"manifest": "handoff_manifest.json", **FILENAMES}.items():
-            path = entries[name]
-            if _linked(path) or not path.is_file():
-                raise HandoffError("links_not_supported", "Handoff links and non-files are unsupported.")
-            maximum = 64 * 1024 if role == "manifest" else LIMITS[role]
-            with path.open("rb") as stream:
-                snapshots[role] = stream.read(maximum + 1)
-            if len(snapshots[role]) > maximum:
-                raise HandoffError("input_limit", "A handoff artifact exceeds its byte limit.")
+        manifest = _object(
+            decode(_snapshot(entries[MANIFEST_NAME], 64 * 1024), 64 * 1024),
+            {"schema_version", "data_classification", "fixture_id", "producer", "artifacts", "bundle_digest"},
+            "Handoff manifest",
+        )
+        if manifest["schema_version"] != SCHEMA or manifest["data_classification"] != "synthetic":
+            raise HandoffError("version_unsupported", "Expected synthetic aggregate_handoff.v1.")
+        fixture_id = manifest["fixture_id"]
+        producer = _object(manifest["producer"], {"id", "version"}, "Producer")
+        producer_id = producer["id"]
+        if (
+            not isinstance(fixture_id, str) or not isinstance(producer["version"], str)
+            or not isinstance(producer_id, str) or producer_id not in registry
+        ):
+            raise HandoffError("producer_invalid", "The manifest producer is not registered by this installed package.")
+        roles = registry[producer_id]
+        if set(entries) != {MANIFEST_NAME, *(FILENAMES[role] for role in roles)}:
+            raise HandoffError("role_invalid", "The handoff directory has missing or unexpected entries.")
+        snapshots = {role: _snapshot(entries[FILENAMES[role]], LIMITS[role]) for role in roles}
     except OSError as exc:
         raise HandoffError("input_unreadable", "The handoff cannot be read.") from exc
-    manifest = _object(
-        decode(snapshots.pop("manifest"), 64 * 1024),
-        {"schema_version", "data_classification", "fixture_id", "producer", "artifacts", "bundle_digest"},
-        "Handoff manifest",
-    )
-    if manifest["schema_version"] != SCHEMA or manifest["data_classification"] != "synthetic":
-        raise HandoffError("version_unsupported", "Expected synthetic aggregate_handoff.v1.")
-    fixture_id = manifest["fixture_id"]
-    producer = _object(manifest["producer"], {"id", "version"}, "Producer")
-    if not isinstance(fixture_id, str) or not isinstance(producer["version"], str) or producer["id"] != "asterward-relay":
-        raise HandoffError("producer_invalid", "The manifest producer is invalid.")
-    expected = build_manifest(snapshots, fixture_id, producer["version"], catalog)
+    expected = build_manifest(snapshots, fixture_id, producer["version"], catalog, producer_id)
     if manifest != expected:
         raise HandoffError("integrity_failed", "Manifest hashes, sizes, counts or digest do not match the snapshots.")
     fixture = _fixture(catalog, fixture_id)
     _, cost = validate_snapshots(snapshots, fixture)
     return HandoffBundle(
-        MappingProxyType(manifest), MappingProxyType(snapshots), MappingProxyType(cost),
+        MappingProxyType(manifest), MappingProxyType(snapshots),
+        None if cost is None else MappingProxyType(cost),
     )
 
 
@@ -335,9 +401,12 @@ def publish_bundle(directory: Path, snapshots: Mapping[str, bytes], manifest: di
         "Handoff manifest",
     )
     producer = _object(manifest["producer"], {"id", "version"}, "Producer")
-    if not isinstance(manifest["fixture_id"], str) or not isinstance(producer["version"], str):
+    if (
+        not isinstance(manifest["fixture_id"], str) or not isinstance(producer["version"], str)
+        or not isinstance(producer["id"], str)
+    ):
         raise HandoffError("producer_invalid", "The manifest identity is invalid.")
-    expected = build_manifest(snapshots, manifest["fixture_id"], producer["version"], catalog)
+    expected = build_manifest(snapshots, manifest["fixture_id"], producer["version"], catalog, producer["id"])
     if manifest != expected:
         raise HandoffError("integrity_failed", "Refusing to publish an inconsistent manifest.")
     created: list[Path] = []
@@ -347,13 +416,15 @@ def publish_bundle(directory: Path, snapshots: Mapping[str, bytes], manifest: di
         directory.mkdir(exist_ok=False)
         owned = True
         for role, name in FILENAMES.items():
+            if role not in snapshots:
+                continue
             path = directory / name
             with path.open("xb") as stream:
                 created.append(path)
                 stream.write(snapshots[role])
                 stream.flush()
                 os.fsync(stream.fileno())
-        path = directory / "handoff_manifest.json"
+        path = directory / MANIFEST_NAME
         with path.open("xb") as stream:
             created.append(path)
             stream.write(canonical(manifest) + b"\n")

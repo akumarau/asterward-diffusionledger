@@ -1,0 +1,19 @@
+{
+  "cohorts": [
+    {
+      "cohort_id": "case_ops_alpha",
+      "group": "Case Operations Alpha"
+    },
+    {
+      "cohort_id": "case_ops_beta",
+      "group": "Case Operations Beta"
+    }
+  ],
+  "columns": {
+    "actions": "Total assistant actions taken",
+    "enabled_days": "Total assistant enabled days"
+  },
+  "group_column": "Organization",
+  "producer": "usage-dashboard-export",
+  "schema_version": "intake_map.v1"
+}

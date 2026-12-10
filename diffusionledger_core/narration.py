@@ -10,12 +10,11 @@ import json
 import os
 import shlex
 import shutil
-import subprocess
 import sys
 import tempfile
 import threading
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import TYPE_CHECKING, Any, Iterable, Sequence
 from .analysis import (
     _change_verb,
     _permitted_statement,
@@ -51,7 +50,13 @@ from .templates import (
 from .validation import (
     _exact_object,
 )
-from .model_adapter import ModelAdapter, ModelError
+
+if TYPE_CHECKING:
+    from .model_adapter import ModelAdapter
+
+# Verification imports this module for template eligibility only. Process and
+# model adapter code is therefore imported where a narrator actually runs, so
+# the standalone verifier never loads it.
 
 SELECTION_INSTRUCTION = (
     "Select eligible sentence IDs from the supplied approved summary. Return "
@@ -278,6 +283,8 @@ def _run_bounded_narrator(
     payload: bytes,
     temporary_cwd: Path,
 ) -> str:
+    import subprocess
+
     if len(payload) > MAX_NARRATOR_STDIN_BYTES:
         raise NarratorError("narrator_input_limit")
     try:
@@ -439,6 +446,8 @@ def build_narrative(
     status = "model_not_requested"
     model_error = None
     if command:
+        from .model_adapter import ModelError
+
         approved = {
             identifier: _render_template(identifier, analysis)
             for identifier in eligible

@@ -61,6 +61,19 @@ class SyntheticScenarioTests(unittest.TestCase):
             "confidence.baseline_trend_not_exceeded",
             prior_trend["reason_codes"],
         )
+        step = results["step_then_flat"]
+        self.assertEqual(step["grade"], "Moderate")
+        self.assertNotIn(
+            "confidence.review_trend_unfavourable", step["reason_codes"]
+        )
+        fading = results["fading_step"]
+        self.assertEqual(fading["grade"], "Low")
+        self.assertIn(
+            "confidence.review_trend_unfavourable", fading["reason_codes"]
+        )
+        mixed = results["mixed_cohort_levels"]
+        self.assertEqual(mixed["grade"], "Moderate")
+        self.assertIn("confidence.consistency_passed", mixed["reason_codes"])
         self.assertEqual(results["sparse_evidence"]["grade"], "Insufficient")
         self.assertTrue(results["sparse_evidence"]["comparative_metrics_suppressed"])
         refused = results["undersized_cohort"]
@@ -100,6 +113,130 @@ class SyntheticScenarioTests(unittest.TestCase):
         self.assertLess(false_moderate / runs, 0.05)
         self.assertGreater(detected / runs, 0.90)
 
+    def test_committed_step_scenario_has_a_flat_review_slope(self) -> None:
+        """The step scenario must keep showing the case the rule was fixed for.
+
+        Under field registry 2.2.0 any review slope at or above zero graded
+        Low, so these committed inputs graded Low despite a clear step down.
+        """
+        from diffusionledger_core.api import (
+            analyse_evidence,
+            load_cycle_time_rows,
+            load_plan,
+            load_usage_rows,
+        )
+
+        folder = SCENARIO_ROOT / "step_then_flat"
+        analysis = analyse_evidence(
+            load_usage_rows(folder / "usage.csv"),
+            load_cycle_time_rows(folder / "cycle_time.csv"),
+            load_plan(folder / "plan.json"),
+        )
+        association = analysis["association"]
+        self.assertGreaterEqual(
+            association["review_cycle_time_slope_hours_per_period"], 0
+        )
+        self.assertTrue(association["review_beyond_baseline_trend"])
+        self.assertFalse(association["review_cycle_time_trend_rising"])
+        self.assertLess(analysis["changes"]["cycle_time_percent"], -10)
+        self.assertEqual(analysis["confidence"]["grade"], "Moderate")
+
+    def test_committed_mixed_level_scenario_needs_cohort_baselines(self) -> None:
+        """A pooled baseline median fails these inputs; cohort baselines pass."""
+        import statistics
+
+        from diffusionledger_core.api import load_cycle_time_rows, load_plan
+
+        folder = SCENARIO_ROOT / "mixed_cohort_levels"
+        plan = load_plan(folder / "plan.json")
+        rows = load_cycle_time_rows(folder / "cycle_time.csv")
+        baseline = [r for r in rows if r["period"] in plan["baseline_periods"]]
+        review = [r for r in rows if r["period"] in plan["review_periods"]]
+        pooled_median = statistics.median(
+            row["median_cycle_time_hours"] for row in baseline
+        )
+        pooled = sum(
+            row["median_cycle_time_hours"] < pooled_median for row in review
+        ) / len(review)
+        threshold = plan["thresholds"]["minimum_directional_consistency"]
+        self.assertLess(pooled, threshold)
+        committed = _committed("results.json")["scenarios"]["mixed_cohort_levels"]
+        self.assertGreaterEqual(committed["directional_consistency"], threshold)
+
+    def test_step_fading_and_mixed_level_rates_stay_within_bounds(self) -> None:
+        report = _committed("robustness.json")
+        runs = report["runs_per_scenario"]
+        scenarios = report["scenarios"]
+        self.assertGreater(scenarios["step_then_flat"].get("Moderate", 0) / runs, 0.90)
+        self.assertEqual(scenarios["fading_step"], {"Low": runs})
+        self.assertGreater(
+            scenarios["mixed_cohort_levels"].get("Moderate", 0) / runs, 0.85
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_quality_and_comparison_outcome_paths_are_exercised(self) -> None:
+        results = _committed("results.json")["scenarios"]
+        self.assertEqual(results["value_shown"]["grade"], "Moderate")
+        held = results["quality_held_with_comparison"]
+        self.assertEqual(held["grade"], "High")
+        self.assertIn("confidence.quality_held", held["reason_codes"])
+        self.assertIn("confidence.comparison_favourable", held["reason_codes"])
+        self.assertEqual(held["recommended_action_id"], "action.expansion_review")
+        worsened = results["quality_worsened"]
+        self.assertEqual(worsened["grade"], "Low")
+        self.assertIn("confidence.quality_worsened", worsened["reason_codes"])
+        self.assertFalse(worsened["quality"]["within_tolerance"])
+        shared = results["comparison_shares_improvement"]
+        self.assertEqual(shared["grade"], "Moderate")
+        self.assertIn("confidence.quality_held", shared["reason_codes"])
+        self.assertIn("confidence.comparison_not_favourable", shared["reason_codes"])
+        self.assertFalse(
+            shared["comparison"]["adopter_improvement_exceeds_twice_comparison"]
+        )
+
+    def test_quality_scenarios_reuse_the_value_shown_adopter_rows(self) -> None:
+        """Only the quality input and comparison cohorts differ between them."""
+        comparison = {
+            cohort_id for cohort_id, _, _ in synthetic_enterprise.COMPARISON_COHORTS
+        }
+        files = synthetic_enterprise.scenario_files()
+        for name in (
+            "quality_held_with_comparison",
+            "quality_worsened",
+            "comparison_shares_improvement",
+        ):
+            for filename in ("usage.csv", "cycle_time.csv"):
+                adopter_rows = [
+                    line
+                    for line in files[name][filename].splitlines()
+                    if line.split(",")[1] not in comparison
+                ]
+                self.assertEqual(
+                    files["value_shown"][filename].splitlines(),
+                    adopter_rows,
+                    f"{name}/{filename}",
+                )
+            self.assertIn("quality.csv", files[name])
+            self.assertEqual(results_change("value_shown"), results_change(name))
+
+    def test_quality_and_comparison_rates_stay_within_bounds(self) -> None:
+        report = _committed("robustness.json")
+        runs = report["runs_per_scenario"]
+        scenarios = report["scenarios"]
+        held = scenarios["quality_held_with_comparison"]
+        self.assertGreater(held.get("High", 0) / runs, 0.90)
+        # Sharing adopter rows means a held quality run is High exactly when
+        # the same rows grade Moderate without a quality input, bar the runs
+        # where sampled quality noise breaks the tolerance.
+        self.assertLessEqual(held.get("High", 0), scenarios["value_shown"]["Moderate"])
+        self.assertEqual(scenarios["quality_worsened"], {"Low": runs})
+        shared = scenarios["comparison_shares_improvement"]
+        self.assertNotIn("High", shared)
+        self.assertGreater(shared.get("Moderate", 0) / runs, 0.90)
+
+
+def results_change(name: str) -> float:
+    return _committed("results.json")["scenarios"][name]["changes"]["cycle_time_percent"]

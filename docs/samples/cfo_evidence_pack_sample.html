@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample evidence pack for a CFO</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #14202b;
+         margin: 0 auto; max-width: 190mm; padding: 5mm 0; font-size: 8.9pt; line-height: 1.32; }
+  .sample { background: #14202b; color: #fff; font-size: 8pt; letter-spacing: .08em;
+            text-transform: uppercase; padding: 3px 8px; display: inline-block; }
+  h1 { font-size: 16pt; margin: 5px 0 2px; }
+  .sub { color: #4a5a68; margin: 0 0 8px; }
+  h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; color: #4a5a68;
+       margin: 0 0 4px; border-bottom: 1px solid #c9d2da; padding-bottom: 2px; }
+  .verdict { display: grid; grid-template-columns: 34mm 1fr; gap: 10px; border: 1.5px solid #14202b;
+             padding: 6px 10px; margin-bottom: 7px; align-items: center; }
+  .grade { text-align: center; border-right: 1px solid #c9d2da; padding-right: 10px; }
+  .grade b { display: block; font-size: 20pt; color: #0b6b4f; line-height: 1.1; }
+  .grade span { font-size: 7.6pt; color: #4a5a68; text-transform: uppercase; letter-spacing: .06em; }
+  .verdict p { margin: 0 0 3px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 7px; }
+  .tile { border: 1px solid #c9d2da; padding: 6px 8px; }
+  .tile .label { font-size: 7.6pt; color: #4a5a68; text-transform: uppercase; letter-spacing: .05em; }
+  .tile .value { font-size: 13.5pt; font-weight: 600; margin: 2px 0 1px; white-space: nowrap; }
+  .tile .note { font-size: 8pt; color: #4a5a68; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 6px; }
+  ul { margin: 0; padding-left: 14px; }
+  li { margin-bottom: 1.5px; }
+  .yes li::marker { color: #0b6b4f; }
+  .no li::marker { color: #a8321f; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  td { padding: 1.5px 0; vertical-align: top; }
+  td:first-child { color: #4a5a68; width: 37%; padding-right: 6px; }
+  code { font-family: Consolas, 'SF Mono', monospace; font-size: 8pt; word-break: break-all; }
+  .limits { columns: 2; column-gap: 26px; }
+  .limits li { break-inside: avoid; }
+  .foot { border-top: 1px solid #c9d2da; margin-top: 6px; padding-top: 4px; font-size: 7.6pt; color: #4a5a68; }
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+<span class="sample">Sample. Synthetic data. Not a result from any organisation.</span>
+<h1>AI assistant trial: evidence pack for finance review</h1>
+<p class="sub">Service and claims request handling. 6 adopter teams, 148 people.
+8 weeks before rollout compared with 8 weeks after
+(2026-W15 to 2026-W30).</p>
+
+<div class="verdict">
+  <div class="grade"><span>Evidence confidence</span><b>High</b><span>of High, Moderate, Low, Insufficient</span></div>
+  <div>
+    <p><strong>Aggregate usage increased while median cohort period cycle time decreased.</strong></p>
+    <p><strong>Recommended action:</strong> Proceed to an expansion review with finance attestation.</p>
+    <p><strong>Claim ceiling:</strong> Descriptive association only, without causal attribution.</p>
+  </div>
+</div>
+
+<div class="tiles">
+  <div class="tile"><div class="label">People using the assistant weekly</div>
+    <div class="value">24.6% &rarr; 62.1%</div>
+    <div class="note">+37.5 points</div></div>
+  <div class="tile"><div class="label">Median cycle time</div>
+    <div class="value">46.1 h &rarr; 41.9 h</div>
+    <div class="note">-9.11% over 1,546 completed items</div></div>
+  <div class="tile"><div class="label">Quality: rework rate</div>
+    <div class="value">8.8% &rarr; 7.8%</div>
+    <div class="note">-1.0 points. Tolerance 3 points. Held.</div></div>
+  <div class="tile"><div class="label">Comparison teams, no rollout</div>
+    <div class="value">-0.33%</div>
+    <div class="note">3 teams, 72 people. Usage stayed at 25.9%.</div></div>
+</div>
+
+<div class="cols">
+  <div>
+    <h2>What this supports saying</h2>
+    <ul class="yes">
+      <li>Usage rose and cycle time fell over the same period.</li>
+      <li>Quality did not get worse while cycle time fell.</li>
+      <li>Teams without the rollout did not see the same fall.</li>
+      <li>The evidence is strong enough to take to an expansion review.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What it does not support saying</h2>
+    <ul class="no">
+      <li>That the assistant caused the fall in cycle time.</li>
+      <li>Any saving, return on investment or dollar benefit.</li>
+      <li>That comparison teams are a controlled experiment. They were chosen, not randomly assigned.</li>
+      <li>Anything about an individual. The pack holds team totals only, with no team under 10 people.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="cols">
+  <div>
+    <h2>Why the grade is High</h2>
+    <ul><li>Planned data coverage and item thresholds passed successfully.</li><li>Review cycle time moved favourably across configured periods.</li><li>Review cycle time moved consistently across observed cohort periods.</li><li>Quality evidence stayed within the declared tolerance.</li><li>Adopter cohorts improved more than twice as much as comparison cohorts.</li></ul>
+  </div>
+  <div>
+    <h2>Money</h2>
+    <table>
+      <tr><td>Planning value</td><td>AUD 250,000 (USD 162,500), supplied by the business.</td></tr>
+      <tr><td>Status</td><td>Context only. Not verified by the system. Not used in any calculation or in the grade.</td></tr>
+      <tr><td>Benefit reported</td><td>None. The pack reports no savings figure.</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="cols">
+  <div>
+    <h2>Finance sign-off</h2>
+    <table>
+      <tr><td>Role</td><td>finance reviewer (FIN_REVIEWER_01)</td></tr>
+      <tr><td>Decision</td><td><strong>accept</strong>, accepted as presented</td></tr>
+      <tr><td>Date</td><td>2026-09-01</td></tr>
+      <tr><td>Bound to</td><td>The pack digest below. Any later change to the pack fails verification.</td></tr>
+    </table>
+  </div>
+  <div>
+    <h2>Independent check</h2>
+    <table>
+      <tr><td>Result</td><td><strong>PASS</strong>. 5 of 5 checks passed. 4 of 4 original input files matched.</td></tr>
+      <tr><td>How</td><td>One file verifier, version 0.4.0. It recomputes every figure and the grade from the team totals inside the pack. No model, no network.</td></tr>
+      <tr><td>Who can run it</td><td>An auditor, without access to the source systems.</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>Limits stated in the pack</h2>
+<ul class="limits"><li>This synthetic dataset cannot demonstrate production data permissions.</li><li>Exploratory correlation remains vulnerable to shared time trends.</li><li>The cohort rule cannot prevent differencing across repeated periods.</li><li>The quality measure is a customer supplied aggregate, and its definition remains unverified by this system.</li><li>Comparison cohorts were declared by the customer and were not randomly assigned, so the comparison is descriptive only.</li><li>Customer-supplied financial values remain unverified scenario inputs.</li><li>Review periods may contain other unrecorded operational confounders.</li></ul>
+
+<p class="foot">Run <code>e6140c95c31b6496</code>. Pack digest <code>064a028a0fb60c0e9a1b7ee21c6ee22616af2627c493155827ad35f58cd05db6</code>.
+Field rule registry 2.4.0. Pack schema 2.0.
+Built by <code>tools/build_cfo_sample.py</code> from <code>data/scenarios/quality_held_with_comparison</code>.
+A reviewer record is a digest bound integrity record, not a legal signature.</p>
+</body>
+</html>

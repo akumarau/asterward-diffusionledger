@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO_ROOT = ROOT / "data" / "scenarios"
-GENERATOR_VERSION = "1.0.0"
+GENERATOR_VERSION = "1.2.0"
 SEED = 20261210
 
 BASELINE_PERIODS = [f"2026-W{week}" for week in range(15, 23)]
@@ -45,6 +45,15 @@ COHORTS = [
     ("claims_review", 22, 46.0),
     ("billing_support", 17, 44.0),
     ("field_scheduling", 14, 48.0),
+]
+
+# Extra cohorts, with no rollout, that the comparison scenarios add and
+# declare as comparison cohorts. The six cohorts above stay adopters, so the
+# adopter evidence has the same shape as in value_shown.
+COMPARISON_COHORTS = [
+    ("records_processing", 29, 46.0),
+    ("payments_support", 24, 47.0),
+    ("customer_callbacks", 19, 45.0),
 ]
 
 # Parameter ranges and where each one comes from. "Design assumption" means
@@ -77,6 +86,68 @@ CALIBRATION = [
         "value": "about 25% active at baseline, rising from 55% to 70% in review",
         "basis": "design_assumption",
         "source": "No external source. A staged rollout at the first review week.",
+    },
+    {
+        "parameter": "step_adoption_curve",
+        "value": "about 25% active at baseline, about 70% from the first review week",
+        "basis": "design_assumption",
+        "source": (
+            "No external source. Used by step_then_flat and fading_step, where "
+            "the whole effect arrives in the first review week."
+        ),
+    },
+    {
+        "parameter": "fading_effect",
+        "value": "13% effect in the first review week, falling evenly to 0% by the last",
+        "basis": "design_assumption",
+        "source": "No external source. Used by fading_step only.",
+    },
+    {
+        "parameter": "mixed_cohort_levels",
+        "value": "typical cohort medians of 30, 38, 46, 54, 62 and 70 hours",
+        "basis": "design_assumption",
+        "source": (
+            "No external source. Used by mixed_cohort_levels only. Other "
+            "scenarios keep cohorts within 44 to 49 hours."
+        ),
+    },
+    {
+        "parameter": "quality_exception_rate",
+        "value": (
+            "8% of assessed items carry a quality exception. The worsened "
+            "scenario rises to 15% in review. Declared tolerance is 3 points."
+        ),
+        "basis": "design_assumption",
+        "source": (
+            "No external source. Each assessed item is drawn independently, "
+            "so window rates carry binomial noise."
+        ),
+    },
+    {
+        "parameter": "comparison_cohorts",
+        "value": (
+            "three further cohorts of 29, 24 and 19 people stay at about 25% "
+            "active through review"
+        ),
+        "basis": "design_assumption",
+        "source": (
+            "No external source. Cohorts are assigned by declaration, not at "
+            "random. In comparison_shares_improvement their cycle time falls "
+            "by the same 13% without any rise in usage."
+        ),
+    },
+    {
+        "parameter": "shared_adopter_evidence",
+        "value": (
+            "quality_held_with_comparison, quality_worsened and "
+            "comparison_shares_improvement reuse the adopter rows of "
+            "value_shown"
+        ),
+        "basis": "design_assumption",
+        "source": (
+            "No external source. Sharing the rows isolates what the quality "
+            "input and the comparison cohorts change in the grade."
+        ),
     },
     {
         "parameter": "weekly_noise",
@@ -124,7 +195,65 @@ SCENARIOS = {
         "baseline_drift": 0.0,
         "undersized": ("field_scheduling", 9),
     },
+    "step_then_flat": {
+        "purpose": "Cycle time steps down at rollout and then holds level.",
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "review_adoption": (0.70, 0.0),
+    },
+    "fading_step": {
+        "purpose": (
+            "Cycle time steps down at rollout, then climbs back to its "
+            "starting level."
+        ),
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "review_adoption": (0.70, 0.0),
+        "effect_fade": True,
+    },
+    "mixed_cohort_levels": {
+        "purpose": (
+            "Cohorts start from very different cycle times and every cohort "
+            "improves."
+        ),
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "cohort_hours": (30.0, 38.0, 46.0, 54.0, 62.0, 70.0),
+    },
+    "quality_held_with_comparison": {
+        "purpose": (
+            "Adopter cycle time falls, quality holds and comparison cohorts "
+            "do not move."
+        ),
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "adopter_evidence_from": "value_shown",
+        "quality": (0.08, 0.08),
+        "comparison": COMPARISON_COHORTS,
+    },
+    "quality_worsened": {
+        "purpose": "Cycle time falls while the quality exception rate rises.",
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "adopter_evidence_from": "value_shown",
+        "quality": (0.08, 0.15),
+    },
+    "comparison_shares_improvement": {
+        "purpose": (
+            "Quality holds, but comparison cohorts improve as much as "
+            "adopter cohorts without any rise in usage."
+        ),
+        "effect": 0.13,
+        "baseline_drift": 0.0,
+        "adopter_evidence_from": "value_shown",
+        "quality": (0.08, 0.08),
+        "comparison": COMPARISON_COHORTS,
+        "comparison_shares_effect": True,
+    },
 }
+
+QUALITY_MEASURE = "rework_rate"
+QUALITY_TOLERANCE = 0.03
 
 
 class _Rng:
@@ -143,12 +272,36 @@ class _Rng:
         return mean + deviation * unit
 
 
+def sweep_seed(name: str, index: int) -> int:
+    """Seed of one sweep run. Scenarios sharing adopter evidence share it."""
+    base = SCENARIOS[name].get("adopter_evidence_from", name)
+    return _scenario_seed(f"{base}:sweep:{index}")
+
+
 def _scenario_seed(name: str) -> int:
     digest = hashlib.sha256(f"{SEED}:{name}".encode("ascii")).hexdigest()
     return int(digest[:12], 16)
 
 
-def _plan(name: str, purpose: str) -> dict:
+def _plan(name: str, spec: dict) -> dict:
+    purpose = spec["purpose"]
+    plan = _base_plan(name, purpose)
+    if "quality" in spec:
+        plan["quality_guardrail"] = {
+            "available": True,
+            "notes": f"Scenario purpose: {purpose}",
+            "measure": QUALITY_MEASURE,
+            "maximum_exception_rate_increase": QUALITY_TOLERANCE,
+        }
+    if "comparison" in spec:
+        plan["cohort_roles"] = {
+            "adopter": sorted(cohort_id for cohort_id, _, _ in COHORTS),
+            "comparison": sorted(cohort_id for cohort_id, _, _ in spec["comparison"]),
+        }
+    return plan
+
+
+def _base_plan(name: str, purpose: str) -> dict:
     return {
         "schema_version": "2.0",
         "initiative_id": f"DL-SYN-{name.upper().replace('_', '-')}",
@@ -212,21 +365,52 @@ def _plan(name: str, purpose: str) -> dict:
     }
 
 
-def _build(name: str, spec: dict, seed: int | None = None) -> tuple[str, str, dict]:
-    rng = _Rng(_scenario_seed(name) if seed is None else seed)
+def _build(
+    name: str,
+    spec: dict,
+    seed: int | None = None,
+) -> tuple[str, str, dict, str | None]:
+    # A scenario may reuse another scenario's adopter evidence. Its six
+    # adopter cohorts then carry exactly the rows of that scenario, so the
+    # only difference between the two is the quality input and the comparison
+    # cohorts. Those are drawn from their own streams.
+    base = spec.get("adopter_evidence_from", name)
+    suffix = "" if seed is None else f":{seed}"
+    rng = _Rng(_scenario_seed(base) if seed is None else seed)
+    quality_rng = _Rng(_scenario_seed(f"{name}:quality{suffix}"))
+    comparison_rng = _Rng(_scenario_seed(f"{name}:comparison{suffix}"))
+    quality_rates = spec.get("quality")
+    comparison = {cohort_id for cohort_id, _, _ in spec.get("comparison", ())}
+    cohorts = COHORTS + list(spec.get("comparison", ()))
+    main_rng = rng
+    quality_lines = ["period,cohort_id,cohort_size,assessed_items,exception_items"]
     periods = BASELINE_PERIODS + REVIEW_PERIODS
     volume_scale = spec.get("volume_scale", 1.0)
     undersized = spec.get("undersized")
+    # (rate in the first review week, rise by the last review week)
+    adoption_start, adoption_rise = spec.get("review_adoption", (0.55, 0.15))
+    cohort_hours = spec.get("cohort_hours")
     usage_lines = ["period,cohort_id,cohort_size,active_users,usage_events"]
     cycle_lines = ["period,cohort_id,cohort_size,completed_items,median_cycle_time_hours"]
     for index, period in enumerate(periods):
         in_review = index >= len(BASELINE_PERIODS)
         review_step = index - len(BASELINE_PERIODS)
-        for cohort_id, people, base_hours in COHORTS:
+        review_progress = review_step / (len(REVIEW_PERIODS) - 1)
+        effect = spec["effect"]
+        if in_review and spec.get("effect_fade"):
+            effect *= 1.0 - review_progress
+        for cohort_index, (cohort_id, people, base_hours) in enumerate(cohorts):
             if undersized and undersized[0] == cohort_id:
                 people = undersized[1]
-            if in_review:
-                target_rate = 0.55 + 0.15 * review_step / (len(REVIEW_PERIODS) - 1)
+            if cohort_hours and cohort_index < len(cohort_hours):
+                base_hours = cohort_hours[cohort_index]
+            is_comparison = cohort_id in comparison
+            rng = comparison_rng if is_comparison else main_rng
+            if in_review and not is_comparison:
+                target_rate = (
+                    adoption_start
+                    + adoption_rise * review_step / (len(REVIEW_PERIODS) - 1)
+                )
             else:
                 target_rate = 0.25
             rate = min(0.95, max(0.05, rng.normal(target_rate, 0.03)))
@@ -235,8 +419,14 @@ def _build(name: str, spec: dict, seed: int | None = None) -> tuple[str, str, di
             usage_lines.append(f"{period},{cohort_id},{people},{active},{events}")
 
             adoption_gain = max(0.0, (active / people - 0.25) / 0.45) if in_review else 0.0
+            if is_comparison:
+                # Comparison cohorts had no rollout. Their cycle time moves
+                # only when the scenario gives every cohort the same change.
+                adoption_gain = (
+                    1.0 if in_review and spec.get("comparison_shares_effect") else 0.0
+                )
             expected = base_hours * (1.0 + spec["baseline_drift"] * index)
-            expected *= 1.0 - spec["effect"] * min(1.0, adoption_gain)
+            expected *= 1.0 - effect * min(1.0, adoption_gain)
             hours = round(max(1.0, rng.normal(expected, 0.03 * base_hours)), 1)
             completed = max(1, round(people * 1.3 * volume_scale * rng.normal(1.0, 0.1)))
             dropped = (
@@ -247,10 +437,19 @@ def _build(name: str, spec: dict, seed: int | None = None) -> tuple[str, str, di
                 cycle_lines.append(
                     f"{period},{cohort_id},{people},{completed},{hours}"
                 )
+                if quality_rates and not is_comparison:
+                    rate = quality_rates[1] if in_review else quality_rates[0]
+                    exceptions = sum(
+                        1 for _ in range(completed) if quality_rng.uniform() < rate
+                    )
+                    quality_lines.append(
+                        f"{period},{cohort_id},{people},{completed},{exceptions}"
+                    )
     return (
         "\n".join(usage_lines) + "\n",
         "\n".join(cycle_lines) + "\n",
-        _plan(name, spec["purpose"]),
+        _plan(name, spec),
+        "\n".join(quality_lines) + "\n" if quality_rates else None,
     )
 
 
@@ -262,12 +461,14 @@ def scenario_files() -> dict[str, dict[str, str]]:
     """Return every generated file as text, keyed by scenario then filename."""
     files: dict[str, dict[str, str]] = {}
     for name, spec in SCENARIOS.items():
-        usage, cycle, plan = _build(name, spec)
+        usage, cycle, plan, quality = _build(name, spec)
         files[name] = {
             "usage.csv": usage,
             "cycle_time.csv": cycle,
             "plan.json": _canonical_json(plan),
         }
+        if quality is not None:
+            files[name]["quality.csv"] = quality
     return files
 
 
@@ -306,6 +507,7 @@ def generate() -> None:
 def analyse_scenario(name: str, output: Path) -> dict:
     """Run the real CLI on one scenario and summarise what it produced."""
     folder = SCENARIO_ROOT / name
+    quality_path = folder / "quality.csv"
     completed = subprocess.run(
         [
             sys.executable,
@@ -314,6 +516,7 @@ def analyse_scenario(name: str, output: Path) -> dict:
             "--usage", str(folder / "usage.csv"),
             "--cycle-time", str(folder / "cycle_time.csv"),
             "--plan", str(folder / "plan.json"),
+            *(["--quality", str(quality_path)] if quality_path.exists() else []),
             "--output", str(output),
         ],
         capture_output=True,
@@ -350,6 +553,24 @@ def analyse_scenario(name: str, output: Path) -> dict:
             "verify_exit_code": verified.returncode,
         }
     )
+    quality = analysis.get("quality")
+    if quality is not None:
+        summary["quality"] = {
+            "baseline_exception_rate": quality["baseline_exception_rate"],
+            "review_exception_rate": quality["review_exception_rate"],
+            "within_tolerance": quality["within_tolerance"],
+        }
+    comparison = analysis.get("comparison")
+    if comparison is not None:
+        summary["comparison"] = {
+            "cycle_time_percent": comparison["cycle_time_percent"],
+            "difference_in_change_percentage_points": comparison[
+                "difference_in_change_percentage_points"
+            ],
+            "adopter_improvement_exceeds_twice_comparison": comparison[
+                "adopter_improvement_exceeds_twice_comparison"
+            ],
+        }
     return summary
 
 
@@ -383,6 +604,7 @@ def sweep(runs: int = SWEEP_RUNS) -> dict:
         analyse_evidence,
         load_cycle_time_rows,
         load_plan,
+        load_quality_rows,
         load_usage_rows,
     )
 
@@ -399,16 +621,21 @@ def sweep(runs: int = SWEEP_RUNS) -> dict:
         for name, spec in SCENARIOS.items():
             counts: dict[str, int] = {}
             for index in range(runs):
-                seed = _scenario_seed(f"{name}:sweep:{index}")
-                usage, cycle, plan = _build(name, spec, seed)
+                seed = sweep_seed(name, index)
+                usage, cycle, plan, quality = _build(name, spec, seed)
                 (folder / "usage.csv").write_text(usage, encoding="utf-8")
                 (folder / "cycle_time.csv").write_text(cycle, encoding="utf-8")
                 (folder / "plan.json").write_text(_canonical_json(plan), encoding="utf-8")
+                if quality is not None:
+                    (folder / "quality.csv").write_text(quality, encoding="utf-8")
                 try:
                     analysis = analyse_evidence(
                         load_usage_rows(folder / "usage.csv"),
                         load_cycle_time_rows(folder / "cycle_time.csv"),
                         load_plan(folder / "plan.json"),
+                        load_quality_rows(folder / "quality.csv")
+                        if quality is not None
+                        else None,
                     )
                     outcome = analysis["confidence"]["grade"]
                 except EvidenceError:

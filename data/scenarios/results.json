@@ -1,7 +1,82 @@
 {
   "data_classification": "synthetic",
-  "generator_version": "1.0.0",
+  "generator_version": "1.2.0",
   "scenarios": {
+    "comparison_shares_improvement": {
+      "changes": {
+        "active_user_rate_percent": 152.56,
+        "active_user_rate_percentage_points": 37.5,
+        "cycle_time_percent": -9.11
+      },
+      "comparative_metrics_suppressed": false,
+      "comparison": {
+        "adopter_improvement_exceeds_twice_comparison": false,
+        "cycle_time_percent": -12.87,
+        "difference_in_change_percentage_points": 3.76
+      },
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 0.9792,
+      "exit_code": 0,
+      "grade": "Moderate",
+      "outcome": "evidence_pack",
+      "quality": {
+        "baseline_exception_rate": 0.0851,
+        "review_exception_rate": 0.0776,
+        "within_tolerance": true
+      },
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.quality_held",
+        "confidence.comparison_not_favourable"
+      ],
+      "recommended_action_id": "action.resolve_review_points",
+      "verify_exit_code": 0
+    },
+    "fading_step": {
+      "changes": {
+        "active_user_rate_percent": 173.94,
+        "active_user_rate_percentage_points": 44.51,
+        "cycle_time_percent": -7.6
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 0.8542,
+      "exit_code": 0,
+      "grade": "Low",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.review_trend_unfavourable",
+        "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.investigate_before_expansion",
+      "verify_exit_code": 0
+    },
+    "mixed_cohort_levels": {
+      "changes": {
+        "active_user_rate_percent": 156.74,
+        "active_user_rate_percentage_points": 38.26,
+        "cycle_time_percent": -15.38
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 1.0,
+      "exit_code": 0,
+      "grade": "Moderate",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.require_quality",
+      "verify_exit_code": 0
+    },
     "no_effect": {
       "changes": {
         "active_user_rate_percent": 156.92,
@@ -32,7 +107,7 @@
       },
       "comparative_metrics_suppressed": false,
       "coverage_review_paired_ratio": 1.0,
-      "directional_consistency": 1.0,
+      "directional_consistency": 0.9583,
       "exit_code": 0,
       "grade": "Low",
       "outcome": "evidence_pack",
@@ -43,6 +118,64 @@
         "confidence.baseline_trend_not_exceeded",
         "confidence.preexisting_trend",
         "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.investigate_before_expansion",
+      "verify_exit_code": 0
+    },
+    "quality_held_with_comparison": {
+      "changes": {
+        "active_user_rate_percent": 152.56,
+        "active_user_rate_percentage_points": 37.5,
+        "cycle_time_percent": -9.11
+      },
+      "comparative_metrics_suppressed": false,
+      "comparison": {
+        "adopter_improvement_exceeds_twice_comparison": true,
+        "cycle_time_percent": -0.33,
+        "difference_in_change_percentage_points": -8.78
+      },
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 0.9792,
+      "exit_code": 0,
+      "grade": "High",
+      "outcome": "evidence_pack",
+      "quality": {
+        "baseline_exception_rate": 0.0883,
+        "review_exception_rate": 0.0783,
+        "within_tolerance": true
+      },
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.quality_held",
+        "confidence.comparison_favourable"
+      ],
+      "recommended_action_id": "action.expansion_review",
+      "verify_exit_code": 0
+    },
+    "quality_worsened": {
+      "changes": {
+        "active_user_rate_percent": 152.56,
+        "active_user_rate_percentage_points": 37.5,
+        "cycle_time_percent": -9.11
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 0.9792,
+      "exit_code": 0,
+      "grade": "Low",
+      "outcome": "evidence_pack",
+      "quality": {
+        "baseline_exception_rate": 0.0973,
+        "review_exception_rate": 0.152,
+        "within_tolerance": false
+      },
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.quality_worsened"
       ],
       "recommended_action_id": "action.investigate_before_expansion",
       "verify_exit_code": 0
@@ -66,6 +199,28 @@
       "recommended_action_id": "action.pause_for_evidence",
       "verify_exit_code": 0
     },
+    "step_then_flat": {
+      "changes": {
+        "active_user_rate_percent": 183.23,
+        "active_user_rate_percentage_points": 45.35,
+        "cycle_time_percent": -12.08
+      },
+      "comparative_metrics_suppressed": false,
+      "coverage_review_paired_ratio": 1.0,
+      "directional_consistency": 1.0,
+      "exit_code": 0,
+      "grade": "Moderate",
+      "outcome": "evidence_pack",
+      "reason_codes": [
+        "confidence.thresholds_passed",
+        "confidence.cycle_favourable",
+        "confidence.consistency_passed",
+        "confidence.preexisting_trend",
+        "confidence.quality_missing"
+      ],
+      "recommended_action_id": "action.require_quality",
+      "verify_exit_code": 0
+    },
     "undersized_cohort": {
       "evidence_pack_written": false,
       "exit_code": 2,
@@ -79,7 +234,7 @@
       },
       "comparative_metrics_suppressed": false,
       "coverage_review_paired_ratio": 1.0,
-      "directional_consistency": 0.9583,
+      "directional_consistency": 0.9792,
       "exit_code": 0,
       "grade": "Moderate",
       "outcome": "evidence_pack",

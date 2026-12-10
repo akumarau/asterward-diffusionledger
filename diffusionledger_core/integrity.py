@@ -114,9 +114,16 @@ def _valid_evidence(value: Any) -> bool:
         "interventions",
         "known_confounders",
         "quality_guardrail_available",
+        "quality_guardrail_measure",
+        "quality_guardrail_maximum_exception_rate_increase",
+        "cohort_roles",
         "raw_retention_days",
     }
     if not _exact_object(structured, structured_fields):
+        return False
+    if ("quality" in value["observation_roots"]) != (
+        structured["quality_guardrail_measure"] is not None
+    ):
         return False
     if (
         not _safe_identifier(structured["initiative_id"], REVIEWER_REFERENCE_PATTERN)
@@ -208,6 +215,10 @@ def _valid_evidence(value: Any) -> bool:
     }
     if not structured["quality_guardrail_available"]:
         expected_limitations.add("limitation.quality_missing")
+    if structured["quality_guardrail_measure"] is not None:
+        expected_limitations.add("limitation.quality_supplied")
+    if structured["cohort_roles"] is not None:
+        expected_limitations.add("limitation.comparison_descriptive")
     if (
         not isinstance(limitations, list)
         or {item.get("template_id") for item in limitations}

@@ -1,0 +1,79 @@
+{
+  "as_of_date": "2026-08-31",
+  "baseline_periods": [
+    "2026-W15",
+    "2026-W16",
+    "2026-W17",
+    "2026-W18",
+    "2026-W19",
+    "2026-W20",
+    "2026-W21",
+    "2026-W22"
+  ],
+  "data_classification": "synthetic",
+  "decision_question": "Should reviewers continue this workflow trial?",
+  "financial_context": {
+    "aud": {
+      "amount": 250000,
+      "basis": "Synthetic annual planning value supplied for demonstration only."
+    },
+    "exchange_rate": {
+      "as_of_date": "2026-08-31",
+      "source": "Synthetic demonstration input, not a current market rate.",
+      "usd_per_aud": 0.65
+    },
+    "status": "customer_supplied_synthetic_scenario",
+    "usd": {
+      "amount": 162500,
+      "basis": "Synthetic annual planning value supplied for demonstration only."
+    }
+  },
+  "initiative_id": "DL-SYN-FADING-STEP",
+  "initiative_name": "Synthetic enterprise scenario fading_step",
+  "interventions": [
+    {
+      "description": "A staged assistant rollout started in the first review week.",
+      "period": "2026-W23"
+    }
+  ],
+  "known_confounders": [
+    {
+      "description": "Request volume varied across cohorts during the review window.",
+      "severity": "minor",
+      "status": "documented"
+    }
+  ],
+  "measure": {
+    "direction": "lower",
+    "field": "median_cycle_time_hours",
+    "label": "Median cycle time",
+    "unit": "hours"
+  },
+  "owners": {
+    "business_owner_role": "Synthetic operations manager",
+    "finance_reviewer_role": "Synthetic finance reviewer"
+  },
+  "quality_guardrail": {
+    "available": false,
+    "notes": "Scenario purpose: Cycle time steps down at rollout, then climbs back to its starting level."
+  },
+  "raw_retention_days": 0,
+  "review_periods": [
+    "2026-W23",
+    "2026-W24",
+    "2026-W25",
+    "2026-W26",
+    "2026-W27",
+    "2026-W28",
+    "2026-W29",
+    "2026-W30"
+  ],
+  "schema_version": "2.0",
+  "thresholds": {
+    "minimum_absolute_correlation": 0.5,
+    "minimum_completed_items_per_window": 600,
+    "minimum_directional_consistency": 0.75,
+    "minimum_period_coverage_ratio": 0.9
+  },
+  "workflow": "Service and claims request handling"
+}

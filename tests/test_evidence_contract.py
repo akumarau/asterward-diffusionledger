@@ -215,14 +215,14 @@ class EvidenceContractTests(unittest.TestCase):
             with self.subTest(template_id=record["template_id"]):
                 self.assertIn(record["template_id"], TEMPLATES)
                 self.assertEqual("system_template", record["source"])
-                self.assertEqual("2.0", record["registry_version"])
+                self.assertEqual("2.1", record["registry_version"])
                 self.assertEqual(
                     TEMPLATES[record["template_id"]].format(**parameters),
                     record["text"],
                 )
         narrative = evidence["narrative"]
         self.assertEqual("system_template", narrative["source"])
-        self.assertEqual("2.0", narrative["registry_version"])
+        self.assertEqual("2.1", narrative["registry_version"])
         self.assertEqual(
             " ".join(TEMPLATES[item].format(**parameters) for item in narrative["sentence_ids"]),
             narrative["text"],

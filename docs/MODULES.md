@@ -1,6 +1,6 @@
 # Asterward Diffusion Ledger implementation handover
 
-Implementation: 0.2.0. Python namespace: `diffusionledger_core`.
+Implementation: 0.4.0. Python namespace: `diffusionledger_core`.
 
 The former single implementation is separated into domain modules.
 `diffusionledger.py` remains a compatibility script/import facade.
@@ -33,28 +33,30 @@ The editable [component](diagrams/package-architecture.excalidraw),
 | `jsonio` | Exact bounded snapshots, duplicate/nonfinite/integer/nesting checks and canonical digests. | The bytes parsed are the bytes hashed. No customer filenames in manifests. |
 | `periods` | Canonical ISO week/date and chronological period validation. | No competing period interpretation in generation and verification. |
 | `privacy` | Prohibited keys/values, sensitive text and structural privacy scanning. | Prompt content or individual identifiers refuse before calculation. |
-| `inputs` | `load_usage_rows`, `load_cycle_time_rows`, exact aggregate parsers. | Cohorts at least ten, precise columns, counts and row uniqueness. |
+| `inputs` | `load_usage_rows`, `load_cycle_time_rows`, `load_quality_rows`, exact aggregate parsers. | Cohorts at least ten, precise columns, counts and row uniqueness. |
 | `plan` | `load_plan` and canonical schema 2.0 parsing. | Explicit baselines/thresholds, classification and retention. No implicit legacy migration. |
-| `analysis` | `analyse_evidence` plus shared coverage, trend and confidence derivations. | Descriptive evidence only. Correlation cannot grant high confidence. |
+| `analysis` | `analyse_evidence` plus shared coverage, trend, quality, comparison and confidence derivations. | Descriptive evidence only. Correlation cannot grant high confidence. High needs held quality evidence. A comparison can withhold High and never raises or lowers a grade. |
 | `finance` | Customer source amounts and canonical conversions/validation. | Preserve source metadata. No circular or both-derived values. |
 | `templates` | Eligible finite wording, customer context projection and coded statements. | Arbitrary text cannot become system authority. |
 | `derivations` | Run IDs, manifests, status, observation and analysis recomputation helpers. | Generation and verification share exact derivations. |
-| `field_registry` | Code owned field rules and registry validation; `get_field_rule_registry`, path resolution/coverage. | Registry 2.2.0, exact emitted path coverage and immutable metadata. |
+| `field_registry` | Code owned field rules and registry validation; `get_field_rule_registry`, path resolution/coverage. | Registry 2.4.0, exact emitted path coverage and immutable metadata. The quality observation root is the one optional path. |
 | `field_rules` | `validate_pack_against_registry`, controlled coverage mutations. | Required presence, exact types/bounds/precision and named cross field invariants. |
 | `validation` | Shared precise object, number, date and safe identifier predicates. | One definition per primitive invariant. |
 | `schema_checks` | Structured field and evidence root checks used by integrity. | Derived/source/context separation and exact eligibility. |
 | `evidence` | `build_evidence_pack` and `build_evidence_pack_from_snapshots`. | Shared composition, privacy before analysis, unchanged schema 2.0. |
-| `narration` | `build_narrative`; existing command boundary and optional adapter. | IDs only, bounded streams/time, visible deterministic fallback, no raw exports. |
+| `narration` | `build_narrative`; existing command boundary and optional adapter. | IDs only, bounded streams/time, visible deterministic fallback, no raw exports. Process and adapter code load only when a narrator runs. |
 | `integrity` | `verify_pack_integrity` recomputes owned relationships and digests. | Rehashing alone cannot authorize changed system fields. Not source authenticity. |
+| `verifier` | `diffusionledger-verify`: `verify_pack_file`, `render_report`, original input matching. Built into one file by `tools/build_verifier.py`. | Reads files only. Imports no process, network, model, input parsing or generation code. |
 | `review` | `attest_pack` binds a deliberate human decision to the pack. | Not a legal signature or endorsement of customer text. |
 | `rendering` | `render_markdown` projects exact authoritative text and contained customer JSON. | No new calculations or claims in presentation. |
 | `storage` | `write_evidence_pack` and staged known artifact replacement. | Failed operations clear stale/partial success outputs. No broad directory deletion. |
 | `resources` | Allowlisted synthetic installed resource reads. | No source checkout, customer export or personal tools required. |
-| `handoff_protocol` | Validate the shared aggregate contract/catalog and immutable snapshots. | Fixed roles, exact bytes, privacy/count/size bounds and no path aliases. |
-| `handoff` | `analyse_handoff` consumes those snapshots and emits a separate cost sidecar. | Cost context does not affect confidence, financial roots or authoritative evidence. |
+| `handoff_protocol` | Validate the shared aggregate contract/catalog and immutable snapshots. `producer_registry` reads the approved producers from the catalog. | Roles fixed per registered producer, exact bytes, privacy/count/size bounds and no path aliases. |
+| `handoff` | `analyse_handoff` consumes those snapshots and emits a separate cost sidecar when the producer supplies one. `export_adapter_handoff` publishes an adapter's approved synthetic sample. | Cost context does not affect confidence, financial roots or authoritative evidence. |
+| `intake` | `convert_usage_export` and `parse_intake_map`: vendor export adapters that write the five column usage aggregate. See [intake adapters](INTAKE_ADAPTERS.md). | Population is declared or counted from licensed rows, never inferred from activity. Per-user and identifiable exports are privacy refusals. Vendor field names stay in this module. |
 | `model_adapter` | Explicit command/HTTPS model transport. | No fixed model, tool authority, redirect of credentials or automatic retry. |
 | `demo` | `run_demo` executes valid evidence, privacy refusal and a synthetic review. | This declared demo decision is not an actual reviewer approval. |
-| `cli` | `analyse`, `attest`, `verify`, `analyse-handoff`, `demo`. | Visible governed errors and explicit model input consent. |
+| `cli` | `analyse`, `attest`, `verify`, `analyse-handoff`, `convert-usage`, `export-handoff`, `demo`. | Visible governed errors and explicit model input consent. |
 | `api` | Documented public exports and bounded legacy attribute lookup. | Private monkeypatches belong to owning modules, not the facade. |
 | `causal` | Preserved bounded legacy lexical helpers. | Compatibility only. Never claim universal causal detection over arbitrary English. |
 
@@ -119,6 +121,8 @@ not detect every coherent rewrite or establish causal business impact.
 
 The synthetic fixture preserves the existing service request trial, weekly
 periods, customer supplied synthetic finance values and missing quality guardrail.
+`data/quality_comparison` is the same trial with a rework rate input and one
+comparison cohort, and grades High.
 The display remains capped by available evidence. Cost context is an independent
 synthetic estimate, never an observed benefit or ledger finance root.
 
